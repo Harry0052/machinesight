@@ -8,3 +8,6 @@ CMakeFiles/
 *.obj
 *.a
 /data/raw/
+
+# Local run of the release workflow steps
+release-artifacts/

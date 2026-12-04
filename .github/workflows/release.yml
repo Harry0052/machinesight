@@ -42,7 +42,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           manifest="$(grep -oE 'VERSION [0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt | head -1 | cut -d' ' -f2)"
-          test "$manifest" = "$version" || { echo "::error::CMakeLists.txt is $manifest, CHANGELOG is $version"; exit 1; }
+          test "$manifest" = "$version" || { echo "::error::CMakeLists.txt is $manifest, tag is $version"; exit 1; }
           echo "Releasing $version"
 
       - name: Extract the release notes from CHANGELOG.md
