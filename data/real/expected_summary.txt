@@ -1,0 +1,389 @@
+MachineSight RPM comparison
+machinesight_version=0.2.0
+report_schema=1
+schema_version=1
+calibration_status=reference-stated
+time_base=elapsed_ms
+clock_alignment_provenance=estimated-min-median-abs-diff-shift-13000ms-over-pm30s-at-100ms-bins
+machine_source_id=esc32-own-rpm-readout
+reference_source_id=rcbenchmark-rpm-probe
+units=elapsed_milliseconds,revolutions_per_minute
+comparison_tolerance_rpm=100.000
+reference_uncertainty_rpm=50.000
+threshold_rpm=150.000
+allowed_skew_ms=100
+validated_time_offset_ms=0
+sampling_interval_ms=100
+max_reference_rate_rpm_per_s=4000.000
+tie_resolution=nearest_unused_reference_equidistant_earlier_elapsed_then_lower_line_machine_time_order
+steady_rule=adjacent_reference_samples_inside_the_sampling_window_above_max_rate_are_unqualified
+limitation=Comparable steady-state disagreements only. Disagreement is not an equipment condition, a safe-to-operate decision, or a shutdown instruction. Missing, dynamic, and unsynchronized spans stay unverified.
+ok_machine_rows=1150
+ok_reference_rows=1251
+invalid_machine_rows=0
+invalid_reference_rows=0
+missing_machine_rows=131
+missing_reference_rows=0
+matched_pairs=1120
+valid_steady_pairs=1073
+agree_pairs=1057
+disagree_samples=16
+dynamic_unqualified_machine=47
+unmatched_machine=30
+unmatched_reference=131
+valid_pair_coverage=1073/1150
+valid_pair_coverage_decimal=0.9330
+disagreement_intervals=14
+interval=1 samples=1 machine_lines=214-214 reference_lines=214-214 elapsed_ms=21200-21200 min_abs_delta_rpm=180.054 max_abs_delta_rpm=180.054
+interval=2 samples=1 machine_lines=713-713 reference_lines=713-713 elapsed_ms=71100-71100 min_abs_delta_rpm=261.600 max_abs_delta_rpm=261.600
+interval=3 samples=1 machine_lines=811-811 reference_lines=811-811 elapsed_ms=80900-80900 min_abs_delta_rpm=187.350 max_abs_delta_rpm=187.350
+interval=4 samples=1 machine_lines=814-814 reference_lines=814-814 elapsed_ms=81200-81200 min_abs_delta_rpm=151.850 max_abs_delta_rpm=151.850
+interval=5 samples=1 machine_lines=821-821 reference_lines=821-821 elapsed_ms=81900-81900 min_abs_delta_rpm=197.000 max_abs_delta_rpm=197.000
+interval=6 samples=1 machine_lines=849-849 reference_lines=849-849 elapsed_ms=84700-84700 min_abs_delta_rpm=154.350 max_abs_delta_rpm=154.350
+interval=7 samples=1 machine_lines=868-868 reference_lines=868-868 elapsed_ms=86600-86600 min_abs_delta_rpm=201.200 max_abs_delta_rpm=201.200
+interval=8 samples=1 machine_lines=970-970 reference_lines=970-970 elapsed_ms=96800-96800 min_abs_delta_rpm=164.950 max_abs_delta_rpm=164.950
+interval=9 samples=1 machine_lines=1014-1014 reference_lines=1014-1014 elapsed_ms=101200-101200 min_abs_delta_rpm=220.700 max_abs_delta_rpm=220.700
+interval=10 samples=1 machine_lines=1024-1024 reference_lines=1024-1024 elapsed_ms=102200-102200 min_abs_delta_rpm=278.650 max_abs_delta_rpm=278.650
+interval=11 samples=1 machine_lines=1055-1055 reference_lines=1055-1055 elapsed_ms=105300-105300 min_abs_delta_rpm=165.000 max_abs_delta_rpm=165.000
+interval=12 samples=1 machine_lines=1123-1123 reference_lines=1123-1123 elapsed_ms=112100-112100 min_abs_delta_rpm=192.100 max_abs_delta_rpm=192.100
+interval=13 samples=1 machine_lines=1159-1159 reference_lines=1159-1159 elapsed_ms=115700-115700 min_abs_delta_rpm=222.650 max_abs_delta_rpm=222.650
+interval=14 samples=3 machine_lines=1222-1224 reference_lines=1222-1224 elapsed_ms=122000-122200 min_abs_delta_rpm=3248.047 max_abs_delta_rpm=3274.377
+unverified machine_line=2 reference_line= reason=missing_machine elapsed_ms=0
+unverified machine_line=3 reference_line= reason=missing_machine elapsed_ms=100
+unverified machine_line=4 reference_line= reason=missing_machine elapsed_ms=200
+unverified machine_line=5 reference_line= reason=missing_machine elapsed_ms=300
+unverified machine_line=6 reference_line= reason=missing_machine elapsed_ms=400
+unverified machine_line=7 reference_line= reason=missing_machine elapsed_ms=500
+unverified machine_line=8 reference_line= reason=missing_machine elapsed_ms=600
+unverified machine_line=9 reference_line= reason=missing_machine elapsed_ms=700
+unverified machine_line=10 reference_line= reason=missing_machine elapsed_ms=800
+unverified machine_line=11 reference_line= reason=missing_machine elapsed_ms=900
+unverified machine_line=12 reference_line= reason=missing_machine elapsed_ms=1000
+unverified machine_line=13 reference_line= reason=missing_machine elapsed_ms=1100
+unverified machine_line=14 reference_line= reason=missing_machine elapsed_ms=1200
+unverified machine_line=15 reference_line= reason=missing_machine elapsed_ms=1300
+unverified machine_line=16 reference_line= reason=missing_machine elapsed_ms=1400
+unverified machine_line=17 reference_line= reason=missing_machine elapsed_ms=1500
+unverified machine_line=18 reference_line= reason=missing_machine elapsed_ms=1600
+unverified machine_line=19 reference_line= reason=missing_machine elapsed_ms=1700
+unverified machine_line=20 reference_line= reason=missing_machine elapsed_ms=1800
+unverified machine_line=21 reference_line= reason=missing_machine elapsed_ms=1900
+unverified machine_line=22 reference_line= reason=missing_machine elapsed_ms=2000
+unverified machine_line=23 reference_line= reason=missing_machine elapsed_ms=2100
+unverified machine_line=24 reference_line= reason=missing_machine elapsed_ms=2200
+unverified machine_line=25 reference_line= reason=missing_machine elapsed_ms=2300
+unverified machine_line=26 reference_line= reason=missing_machine elapsed_ms=2400
+unverified machine_line=27 reference_line= reason=missing_machine elapsed_ms=2500
+unverified machine_line=28 reference_line= reason=missing_machine elapsed_ms=2600
+unverified machine_line=29 reference_line= reason=missing_machine elapsed_ms=2700
+unverified machine_line=30 reference_line= reason=missing_machine elapsed_ms=2800
+unverified machine_line=31 reference_line= reason=missing_machine elapsed_ms=2900
+unverified machine_line=32 reference_line= reason=missing_machine elapsed_ms=3000
+unverified machine_line=33 reference_line= reason=missing_machine elapsed_ms=3100
+unverified machine_line=34 reference_line= reason=missing_machine elapsed_ms=3200
+unverified machine_line=35 reference_line= reason=missing_machine elapsed_ms=3300
+unverified machine_line=36 reference_line= reason=missing_machine elapsed_ms=3400
+unverified machine_line=37 reference_line= reason=missing_machine elapsed_ms=3500
+unverified machine_line=38 reference_line= reason=missing_machine elapsed_ms=3600
+unverified machine_line=39 reference_line= reason=missing_machine elapsed_ms=3700
+unverified machine_line=40 reference_line= reason=missing_machine elapsed_ms=3800
+unverified machine_line=41 reference_line= reason=missing_machine elapsed_ms=3900
+unverified machine_line=42 reference_line= reason=missing_machine elapsed_ms=4000
+unverified machine_line=43 reference_line= reason=missing_machine elapsed_ms=4100
+unverified machine_line=44 reference_line= reason=missing_machine elapsed_ms=4200
+unverified machine_line=45 reference_line= reason=missing_machine elapsed_ms=4300
+unverified machine_line=46 reference_line= reason=missing_machine elapsed_ms=4400
+unverified machine_line=47 reference_line= reason=missing_machine elapsed_ms=4500
+unverified machine_line=48 reference_line= reason=missing_machine elapsed_ms=4600
+unverified machine_line=49 reference_line= reason=missing_machine elapsed_ms=4700
+unverified machine_line=50 reference_line= reason=missing_machine elapsed_ms=4800
+unverified machine_line=51 reference_line= reason=missing_machine elapsed_ms=4900
+unverified machine_line=52 reference_line= reason=missing_machine elapsed_ms=5000
+unverified machine_line=53 reference_line= reason=missing_machine elapsed_ms=5100
+unverified machine_line=54 reference_line= reason=missing_machine elapsed_ms=5200
+unverified machine_line=55 reference_line= reason=missing_machine elapsed_ms=5300
+unverified machine_line=56 reference_line= reason=missing_machine elapsed_ms=5400
+unverified machine_line=57 reference_line= reason=missing_machine elapsed_ms=5500
+unverified machine_line=58 reference_line= reason=missing_machine elapsed_ms=5600
+unverified machine_line=59 reference_line= reason=missing_machine elapsed_ms=5700
+unverified machine_line=60 reference_line= reason=missing_machine elapsed_ms=5800
+unverified machine_line=61 reference_line= reason=missing_machine elapsed_ms=5900
+unverified machine_line=62 reference_line= reason=missing_machine elapsed_ms=6000
+unverified machine_line=63 reference_line= reason=missing_machine elapsed_ms=6100
+unverified machine_line=64 reference_line= reason=missing_machine elapsed_ms=6200
+unverified machine_line=65 reference_line= reason=missing_machine elapsed_ms=6300
+unverified machine_line=66 reference_line= reason=missing_machine elapsed_ms=6400
+unverified machine_line=67 reference_line= reason=missing_machine elapsed_ms=6500
+unverified machine_line=68 reference_line= reason=missing_machine elapsed_ms=6600
+unverified machine_line=69 reference_line= reason=missing_machine elapsed_ms=6700
+unverified machine_line=70 reference_line= reason=missing_machine elapsed_ms=6800
+unverified machine_line=71 reference_line= reason=missing_machine elapsed_ms=6900
+unverified machine_line=72 reference_line= reason=missing_machine elapsed_ms=7000
+unverified machine_line=73 reference_line= reason=missing_machine elapsed_ms=7100
+unverified machine_line=74 reference_line= reason=missing_machine elapsed_ms=7200
+unverified machine_line=75 reference_line= reason=missing_machine elapsed_ms=7300
+unverified machine_line=76 reference_line= reason=missing_machine elapsed_ms=7400
+unverified machine_line=77 reference_line= reason=missing_machine elapsed_ms=7500
+unverified machine_line=78 reference_line= reason=missing_machine elapsed_ms=7600
+unverified machine_line=79 reference_line= reason=missing_machine elapsed_ms=7700
+unverified machine_line=80 reference_line= reason=missing_machine elapsed_ms=7800
+unverified machine_line=81 reference_line= reason=missing_machine elapsed_ms=7900
+unverified machine_line=82 reference_line= reason=missing_machine elapsed_ms=8000
+unverified machine_line=83 reference_line= reason=missing_machine elapsed_ms=8100
+unverified machine_line=84 reference_line= reason=missing_machine elapsed_ms=8200
+unverified machine_line=85 reference_line= reason=missing_machine elapsed_ms=8300
+unverified machine_line=86 reference_line= reason=missing_machine elapsed_ms=8400
+unverified machine_line=87 reference_line= reason=missing_machine elapsed_ms=8500
+unverified machine_line=88 reference_line= reason=missing_machine elapsed_ms=8600
+unverified machine_line=89 reference_line= reason=missing_machine elapsed_ms=8700
+unverified machine_line=90 reference_line= reason=missing_machine elapsed_ms=8800
+unverified machine_line=91 reference_line= reason=missing_machine elapsed_ms=8900
+unverified machine_line=92 reference_line= reason=missing_machine elapsed_ms=9000
+unverified machine_line=93 reference_line= reason=missing_machine elapsed_ms=9100
+unverified machine_line=94 reference_line= reason=missing_machine elapsed_ms=9200
+unverified machine_line=95 reference_line= reason=missing_machine elapsed_ms=9300
+unverified machine_line=96 reference_line= reason=missing_machine elapsed_ms=9400
+unverified machine_line=97 reference_line= reason=missing_machine elapsed_ms=9500
+unverified machine_line=98 reference_line= reason=missing_machine elapsed_ms=9600
+unverified machine_line=99 reference_line= reason=missing_machine elapsed_ms=9700
+unverified machine_line=100 reference_line= reason=missing_machine elapsed_ms=9800
+unverified machine_line=101 reference_line= reason=missing_machine elapsed_ms=9900
+unverified machine_line=102 reference_line= reason=missing_machine elapsed_ms=10000
+unverified machine_line=103 reference_line= reason=missing_machine elapsed_ms=10100
+unverified machine_line=104 reference_line= reason=missing_machine elapsed_ms=10200
+unverified machine_line=105 reference_line= reason=missing_machine elapsed_ms=10300
+unverified machine_line=106 reference_line= reason=missing_machine elapsed_ms=10400
+unverified machine_line=107 reference_line= reason=missing_machine elapsed_ms=10500
+unverified machine_line=108 reference_line= reason=missing_machine elapsed_ms=10600
+unverified machine_line=109 reference_line= reason=missing_machine elapsed_ms=10700
+unverified machine_line=110 reference_line= reason=missing_machine elapsed_ms=10800
+unverified machine_line=111 reference_line= reason=missing_machine elapsed_ms=10900
+unverified machine_line=112 reference_line= reason=missing_machine elapsed_ms=11000
+unverified machine_line=113 reference_line= reason=missing_machine elapsed_ms=11100
+unverified machine_line=114 reference_line= reason=missing_machine elapsed_ms=11200
+unverified machine_line=115 reference_line= reason=missing_machine elapsed_ms=11300
+unverified machine_line=116 reference_line= reason=missing_machine elapsed_ms=11400
+unverified machine_line=117 reference_line= reason=missing_machine elapsed_ms=11500
+unverified machine_line=118 reference_line= reason=missing_machine elapsed_ms=11600
+unverified machine_line=119 reference_line= reason=missing_machine elapsed_ms=11700
+unverified machine_line=120 reference_line= reason=missing_machine elapsed_ms=11800
+unverified machine_line=121 reference_line= reason=missing_machine elapsed_ms=11900
+unverified machine_line=122 reference_line= reason=missing_machine elapsed_ms=12000
+unverified machine_line=123 reference_line= reason=missing_machine elapsed_ms=12100
+unverified machine_line=124 reference_line= reason=missing_machine elapsed_ms=12200
+unverified machine_line=125 reference_line= reason=missing_machine elapsed_ms=12300
+unverified machine_line=126 reference_line= reason=missing_machine elapsed_ms=12400
+unverified machine_line=127 reference_line= reason=missing_machine elapsed_ms=12500
+unverified machine_line=128 reference_line= reason=missing_machine elapsed_ms=12600
+unverified machine_line=129 reference_line= reason=missing_machine elapsed_ms=12700
+unverified machine_line=130 reference_line= reason=missing_machine elapsed_ms=12800
+unverified machine_line=131 reference_line= reason=missing_machine elapsed_ms=12900
+unverified machine_line=215 reference_line=215 reason=dynamic_unqualified elapsed_ms=21300
+unverified machine_line=216 reference_line=216 reason=dynamic_unqualified elapsed_ms=21400
+unverified machine_line=217 reference_line=217 reason=dynamic_unqualified elapsed_ms=21500
+unverified machine_line=279 reference_line=279 reason=dynamic_unqualified elapsed_ms=27700
+unverified machine_line=280 reference_line=280 reason=dynamic_unqualified elapsed_ms=27800
+unverified machine_line=333 reference_line=333 reason=dynamic_unqualified elapsed_ms=33100
+unverified machine_line=334 reference_line=334 reason=dynamic_unqualified elapsed_ms=33200
+unverified machine_line=382 reference_line=382 reason=dynamic_unqualified elapsed_ms=38000
+unverified machine_line=383 reference_line=383 reason=dynamic_unqualified elapsed_ms=38100
+unverified machine_line=436 reference_line=436 reason=dynamic_unqualified elapsed_ms=43400
+unverified machine_line=437 reference_line=437 reason=dynamic_unqualified elapsed_ms=43500
+unverified machine_line=487 reference_line=487 reason=dynamic_unqualified elapsed_ms=48500
+unverified machine_line=488 reference_line=488 reason=dynamic_unqualified elapsed_ms=48600
+unverified machine_line=541 reference_line=541 reason=dynamic_unqualified elapsed_ms=53900
+unverified machine_line=542 reference_line=542 reason=dynamic_unqualified elapsed_ms=54000
+unverified machine_line=596 reference_line=596 reason=dynamic_unqualified elapsed_ms=59400
+unverified machine_line=597 reference_line=597 reason=dynamic_unqualified elapsed_ms=59500
+unverified machine_line=652 reference_line=652 reason=dynamic_unqualified elapsed_ms=65000
+unverified machine_line=653 reference_line=653 reason=dynamic_unqualified elapsed_ms=65100
+unverified machine_line=702 reference_line=702 reason=dynamic_unqualified elapsed_ms=70000
+unverified machine_line=703 reference_line=703 reason=dynamic_unqualified elapsed_ms=70100
+unverified machine_line=756 reference_line=756 reason=dynamic_unqualified elapsed_ms=75400
+unverified machine_line=757 reference_line=757 reason=dynamic_unqualified elapsed_ms=75500
+unverified machine_line=809 reference_line=809 reason=dynamic_unqualified elapsed_ms=80700
+unverified machine_line=810 reference_line=810 reason=dynamic_unqualified elapsed_ms=80800
+unverified machine_line=860 reference_line=860 reason=dynamic_unqualified elapsed_ms=85800
+unverified machine_line=861 reference_line=861 reason=dynamic_unqualified elapsed_ms=85900
+unverified machine_line=906 reference_line=906 reason=dynamic_unqualified elapsed_ms=90400
+unverified machine_line=907 reference_line=907 reason=dynamic_unqualified elapsed_ms=90500
+unverified machine_line=944 reference_line=944 reason=dynamic_unqualified elapsed_ms=94200
+unverified machine_line=945 reference_line=945 reason=dynamic_unqualified elapsed_ms=94300
+unverified machine_line=982 reference_line=982 reason=dynamic_unqualified elapsed_ms=98000
+unverified machine_line=983 reference_line=983 reason=dynamic_unqualified elapsed_ms=98100
+unverified machine_line=987 reference_line=987 reason=dynamic_unqualified elapsed_ms=98500
+unverified machine_line=988 reference_line=988 reason=dynamic_unqualified elapsed_ms=98600
+unverified machine_line=989 reference_line=989 reason=dynamic_unqualified elapsed_ms=98700
+unverified machine_line=1060 reference_line=1060 reason=dynamic_unqualified elapsed_ms=105800
+unverified machine_line=1061 reference_line=1061 reason=dynamic_unqualified elapsed_ms=105900
+unverified machine_line=1138 reference_line=1138 reason=dynamic_unqualified elapsed_ms=113600
+unverified machine_line=1139 reference_line=1139 reason=dynamic_unqualified elapsed_ms=113700
+unverified machine_line=1140 reference_line=1140 reason=dynamic_unqualified elapsed_ms=113800
+unverified machine_line=1176 reference_line=1176 reason=dynamic_unqualified elapsed_ms=117400
+unverified machine_line=1177 reference_line=1177 reason=dynamic_unqualified elapsed_ms=117500
+unverified machine_line=1178 reference_line=1178 reason=dynamic_unqualified elapsed_ms=117600
+unverified machine_line=1220 reference_line=1220 reason=dynamic_unqualified elapsed_ms=121800
+unverified machine_line=1221 reference_line=1221 reason=dynamic_unqualified elapsed_ms=121900
+unverified machine_line=1225 reference_line= reason=missing_machine elapsed_ms=122300
+unverified machine_line=1226 reference_line=1226 reason=dynamic_unqualified elapsed_ms=122400
+unverified machine_line=1253 reference_line= reason=unmatched_machine elapsed_ms=125100
+unverified machine_line=1254 reference_line= reason=unmatched_machine elapsed_ms=125200
+unverified machine_line=1255 reference_line= reason=unmatched_machine elapsed_ms=125300
+unverified machine_line=1256 reference_line= reason=unmatched_machine elapsed_ms=125400
+unverified machine_line=1257 reference_line= reason=unmatched_machine elapsed_ms=125500
+unverified machine_line=1258 reference_line= reason=unmatched_machine elapsed_ms=125600
+unverified machine_line=1259 reference_line= reason=unmatched_machine elapsed_ms=125700
+unverified machine_line=1260 reference_line= reason=unmatched_machine elapsed_ms=125800
+unverified machine_line=1261 reference_line= reason=unmatched_machine elapsed_ms=125900
+unverified machine_line=1262 reference_line= reason=unmatched_machine elapsed_ms=126000
+unverified machine_line=1263 reference_line= reason=unmatched_machine elapsed_ms=126100
+unverified machine_line=1264 reference_line= reason=unmatched_machine elapsed_ms=126200
+unverified machine_line=1265 reference_line= reason=unmatched_machine elapsed_ms=126300
+unverified machine_line=1266 reference_line= reason=unmatched_machine elapsed_ms=126400
+unverified machine_line=1267 reference_line= reason=unmatched_machine elapsed_ms=126500
+unverified machine_line=1268 reference_line= reason=unmatched_machine elapsed_ms=126600
+unverified machine_line=1269 reference_line= reason=unmatched_machine elapsed_ms=126700
+unverified machine_line=1270 reference_line= reason=unmatched_machine elapsed_ms=126800
+unverified machine_line=1271 reference_line= reason=unmatched_machine elapsed_ms=126900
+unverified machine_line=1272 reference_line= reason=unmatched_machine elapsed_ms=127000
+unverified machine_line=1273 reference_line= reason=unmatched_machine elapsed_ms=127100
+unverified machine_line=1274 reference_line= reason=unmatched_machine elapsed_ms=127200
+unverified machine_line=1275 reference_line= reason=unmatched_machine elapsed_ms=127300
+unverified machine_line=1276 reference_line= reason=unmatched_machine elapsed_ms=127400
+unverified machine_line=1277 reference_line= reason=unmatched_machine elapsed_ms=127500
+unverified machine_line=1278 reference_line= reason=unmatched_machine elapsed_ms=127600
+unverified machine_line=1279 reference_line= reason=unmatched_machine elapsed_ms=127700
+unverified machine_line=1280 reference_line= reason=unmatched_machine elapsed_ms=127800
+unverified machine_line=1281 reference_line= reason=unmatched_machine elapsed_ms=127900
+unverified machine_line=1282 reference_line= reason=unmatched_machine elapsed_ms=128000
+unverified machine_line= reference_line=2 reason=unmatched_reference elapsed_ms=0
+unverified machine_line= reference_line=3 reason=unmatched_reference elapsed_ms=100
+unverified machine_line= reference_line=4 reason=unmatched_reference elapsed_ms=200
+unverified machine_line= reference_line=5 reason=unmatched_reference elapsed_ms=300
+unverified machine_line= reference_line=6 reason=unmatched_reference elapsed_ms=400
+unverified machine_line= reference_line=7 reason=unmatched_reference elapsed_ms=500
+unverified machine_line= reference_line=8 reason=unmatched_reference elapsed_ms=600
+unverified machine_line= reference_line=9 reason=unmatched_reference elapsed_ms=700
+unverified machine_line= reference_line=10 reason=unmatched_reference elapsed_ms=800
+unverified machine_line= reference_line=11 reason=unmatched_reference elapsed_ms=900
+unverified machine_line= reference_line=12 reason=unmatched_reference elapsed_ms=1000
+unverified machine_line= reference_line=13 reason=unmatched_reference elapsed_ms=1100
+unverified machine_line= reference_line=14 reason=unmatched_reference elapsed_ms=1200
+unverified machine_line= reference_line=15 reason=unmatched_reference elapsed_ms=1300
+unverified machine_line= reference_line=16 reason=unmatched_reference elapsed_ms=1400
+unverified machine_line= reference_line=17 reason=unmatched_reference elapsed_ms=1500
+unverified machine_line= reference_line=18 reason=unmatched_reference elapsed_ms=1600
+unverified machine_line= reference_line=19 reason=unmatched_reference elapsed_ms=1700
+unverified machine_line= reference_line=20 reason=unmatched_reference elapsed_ms=1800
+unverified machine_line= reference_line=21 reason=unmatched_reference elapsed_ms=1900
+unverified machine_line= reference_line=22 reason=unmatched_reference elapsed_ms=2000
+unverified machine_line= reference_line=23 reason=unmatched_reference elapsed_ms=2100
+unverified machine_line= reference_line=24 reason=unmatched_reference elapsed_ms=2200
+unverified machine_line= reference_line=25 reason=unmatched_reference elapsed_ms=2300
+unverified machine_line= reference_line=26 reason=unmatched_reference elapsed_ms=2400
+unverified machine_line= reference_line=27 reason=unmatched_reference elapsed_ms=2500
+unverified machine_line= reference_line=28 reason=unmatched_reference elapsed_ms=2600
+unverified machine_line= reference_line=29 reason=unmatched_reference elapsed_ms=2700
+unverified machine_line= reference_line=30 reason=unmatched_reference elapsed_ms=2800
+unverified machine_line= reference_line=31 reason=unmatched_reference elapsed_ms=2900
+unverified machine_line= reference_line=32 reason=unmatched_reference elapsed_ms=3000
+unverified machine_line= reference_line=33 reason=unmatched_reference elapsed_ms=3100
+unverified machine_line= reference_line=34 reason=unmatched_reference elapsed_ms=3200
+unverified machine_line= reference_line=35 reason=unmatched_reference elapsed_ms=3300
+unverified machine_line= reference_line=36 reason=unmatched_reference elapsed_ms=3400
+unverified machine_line= reference_line=37 reason=unmatched_reference elapsed_ms=3500
+unverified machine_line= reference_line=38 reason=unmatched_reference elapsed_ms=3600
+unverified machine_line= reference_line=39 reason=unmatched_reference elapsed_ms=3700
+unverified machine_line= reference_line=40 reason=unmatched_reference elapsed_ms=3800
+unverified machine_line= reference_line=41 reason=unmatched_reference elapsed_ms=3900
+unverified machine_line= reference_line=42 reason=unmatched_reference elapsed_ms=4000
+unverified machine_line= reference_line=43 reason=unmatched_reference elapsed_ms=4100
+unverified machine_line= reference_line=44 reason=unmatched_reference elapsed_ms=4200
+unverified machine_line= reference_line=45 reason=unmatched_reference elapsed_ms=4300
+unverified machine_line= reference_line=46 reason=unmatched_reference elapsed_ms=4400
+unverified machine_line= reference_line=47 reason=unmatched_reference elapsed_ms=4500
+unverified machine_line= reference_line=48 reason=unmatched_reference elapsed_ms=4600
+unverified machine_line= reference_line=49 reason=unmatched_reference elapsed_ms=4700
+unverified machine_line= reference_line=50 reason=unmatched_reference elapsed_ms=4800
+unverified machine_line= reference_line=51 reason=unmatched_reference elapsed_ms=4900
+unverified machine_line= reference_line=52 reason=unmatched_reference elapsed_ms=5000
+unverified machine_line= reference_line=53 reason=unmatched_reference elapsed_ms=5100
+unverified machine_line= reference_line=54 reason=unmatched_reference elapsed_ms=5200
+unverified machine_line= reference_line=55 reason=unmatched_reference elapsed_ms=5300
+unverified machine_line= reference_line=56 reason=unmatched_reference elapsed_ms=5400
+unverified machine_line= reference_line=57 reason=unmatched_reference elapsed_ms=5500
+unverified machine_line= reference_line=58 reason=unmatched_reference elapsed_ms=5600
+unverified machine_line= reference_line=59 reason=unmatched_reference elapsed_ms=5700
+unverified machine_line= reference_line=60 reason=unmatched_reference elapsed_ms=5800
+unverified machine_line= reference_line=61 reason=unmatched_reference elapsed_ms=5900
+unverified machine_line= reference_line=62 reason=unmatched_reference elapsed_ms=6000
+unverified machine_line= reference_line=63 reason=unmatched_reference elapsed_ms=6100
+unverified machine_line= reference_line=64 reason=unmatched_reference elapsed_ms=6200
+unverified machine_line= reference_line=65 reason=unmatched_reference elapsed_ms=6300
+unverified machine_line= reference_line=66 reason=unmatched_reference elapsed_ms=6400
+unverified machine_line= reference_line=67 reason=unmatched_reference elapsed_ms=6500
+unverified machine_line= reference_line=68 reason=unmatched_reference elapsed_ms=6600
+unverified machine_line= reference_line=69 reason=unmatched_reference elapsed_ms=6700
+unverified machine_line= reference_line=70 reason=unmatched_reference elapsed_ms=6800
+unverified machine_line= reference_line=71 reason=unmatched_reference elapsed_ms=6900
+unverified machine_line= reference_line=72 reason=unmatched_reference elapsed_ms=7000
+unverified machine_line= reference_line=73 reason=unmatched_reference elapsed_ms=7100
+unverified machine_line= reference_line=74 reason=unmatched_reference elapsed_ms=7200
+unverified machine_line= reference_line=75 reason=unmatched_reference elapsed_ms=7300
+unverified machine_line= reference_line=76 reason=unmatched_reference elapsed_ms=7400
+unverified machine_line= reference_line=77 reason=unmatched_reference elapsed_ms=7500
+unverified machine_line= reference_line=78 reason=unmatched_reference elapsed_ms=7600
+unverified machine_line= reference_line=79 reason=unmatched_reference elapsed_ms=7700
+unverified machine_line= reference_line=80 reason=unmatched_reference elapsed_ms=7800
+unverified machine_line= reference_line=81 reason=unmatched_reference elapsed_ms=7900
+unverified machine_line= reference_line=82 reason=unmatched_reference elapsed_ms=8000
+unverified machine_line= reference_line=83 reason=unmatched_reference elapsed_ms=8100
+unverified machine_line= reference_line=84 reason=unmatched_reference elapsed_ms=8200
+unverified machine_line= reference_line=85 reason=unmatched_reference elapsed_ms=8300
+unverified machine_line= reference_line=86 reason=unmatched_reference elapsed_ms=8400
+unverified machine_line= reference_line=87 reason=unmatched_reference elapsed_ms=8500
+unverified machine_line= reference_line=88 reason=unmatched_reference elapsed_ms=8600
+unverified machine_line= reference_line=89 reason=unmatched_reference elapsed_ms=8700
+unverified machine_line= reference_line=90 reason=unmatched_reference elapsed_ms=8800
+unverified machine_line= reference_line=91 reason=unmatched_reference elapsed_ms=8900
+unverified machine_line= reference_line=92 reason=unmatched_reference elapsed_ms=9000
+unverified machine_line= reference_line=93 reason=unmatched_reference elapsed_ms=9100
+unverified machine_line= reference_line=94 reason=unmatched_reference elapsed_ms=9200
+unverified machine_line= reference_line=95 reason=unmatched_reference elapsed_ms=9300
+unverified machine_line= reference_line=96 reason=unmatched_reference elapsed_ms=9400
+unverified machine_line= reference_line=97 reason=unmatched_reference elapsed_ms=9500
+unverified machine_line= reference_line=98 reason=unmatched_reference elapsed_ms=9600
+unverified machine_line= reference_line=99 reason=unmatched_reference elapsed_ms=9700
+unverified machine_line= reference_line=100 reason=unmatched_reference elapsed_ms=9800
+unverified machine_line= reference_line=101 reason=unmatched_reference elapsed_ms=9900
+unverified machine_line= reference_line=102 reason=unmatched_reference elapsed_ms=10000
+unverified machine_line= reference_line=103 reason=unmatched_reference elapsed_ms=10100
+unverified machine_line= reference_line=104 reason=unmatched_reference elapsed_ms=10200
+unverified machine_line= reference_line=105 reason=unmatched_reference elapsed_ms=10300
+unverified machine_line= reference_line=106 reason=unmatched_reference elapsed_ms=10400
+unverified machine_line= reference_line=107 reason=unmatched_reference elapsed_ms=10500
+unverified machine_line= reference_line=108 reason=unmatched_reference elapsed_ms=10600
+unverified machine_line= reference_line=109 reason=unmatched_reference elapsed_ms=10700
+unverified machine_line= reference_line=110 reason=unmatched_reference elapsed_ms=10800
+unverified machine_line= reference_line=111 reason=unmatched_reference elapsed_ms=10900
+unverified machine_line= reference_line=112 reason=unmatched_reference elapsed_ms=11000
+unverified machine_line= reference_line=113 reason=unmatched_reference elapsed_ms=11100
+unverified machine_line= reference_line=114 reason=unmatched_reference elapsed_ms=11200
+unverified machine_line= reference_line=115 reason=unmatched_reference elapsed_ms=11300
+unverified machine_line= reference_line=116 reason=unmatched_reference elapsed_ms=11400
+unverified machine_line= reference_line=117 reason=unmatched_reference elapsed_ms=11500
+unverified machine_line= reference_line=118 reason=unmatched_reference elapsed_ms=11600
+unverified machine_line= reference_line=119 reason=unmatched_reference elapsed_ms=11700
+unverified machine_line= reference_line=120 reason=unmatched_reference elapsed_ms=11800
+unverified machine_line= reference_line=121 reason=unmatched_reference elapsed_ms=11900
+unverified machine_line= reference_line=122 reason=unmatched_reference elapsed_ms=12000
+unverified machine_line= reference_line=123 reason=unmatched_reference elapsed_ms=12100
+unverified machine_line= reference_line=124 reason=unmatched_reference elapsed_ms=12200
+unverified machine_line= reference_line=125 reason=unmatched_reference elapsed_ms=12300
+unverified machine_line= reference_line=126 reason=unmatched_reference elapsed_ms=12400
+unverified machine_line= reference_line=127 reason=unmatched_reference elapsed_ms=12500
+unverified machine_line= reference_line=128 reason=unmatched_reference elapsed_ms=12600
+unverified machine_line= reference_line=129 reason=unmatched_reference elapsed_ms=12700
+unverified machine_line= reference_line=130 reason=unmatched_reference elapsed_ms=12800
+unverified machine_line= reference_line=131 reason=unmatched_reference elapsed_ms=12900
+unverified machine_line= reference_line=1225 reason=unmatched_reference elapsed_ms=122300

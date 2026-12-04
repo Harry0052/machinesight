@@ -109,4 +109,10 @@ grep -q "exceeds 511 characters" "$tmp/err.txt"
 expect_code 1 "$BIN" compare --output "$tmp/usage"
 grep -q "requires --machine" "$tmp/err.txt"
 
+"$BIN" compare --machine data/real/machine.csv --reference data/real/reference.csv \
+    --sidecar data/real/sidecar.txt --output "$tmp/real" >/dev/null 2>&1
+diff -u "$ROOT/data/real/expected_summary.txt" "$tmp/real/summary.txt"
+diff -u "$ROOT/data/real/expected_intervals.csv" "$tmp/real/intervals.csv"
+grep -q "valid_pair_coverage=1073/1150" "$tmp/real/summary.txt"
+
 echo "cli checks passed"

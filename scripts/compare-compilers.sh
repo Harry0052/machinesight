@@ -21,4 +21,13 @@ diff -u "$tmp/gcc-out/findings.csv" "$tmp/clang-out/findings.csv"
 diff -u "$tmp/gcc-out/intervals.csv" "$tmp/clang-out/intervals.csv"
 diff -u "$tmp/gcc-stdout.txt" "$tmp/clang-stdout.txt"
 diff -u "$root/fixtures/demo/expected_summary.txt" "$tmp/gcc-out/summary.txt"
+(
+    cd "$root"
+    for cc in gcc clang; do
+        "$tmp/$cc/machinesight" compare --machine data/real/machine.csv --reference data/real/reference.csv \
+            --sidecar data/real/sidecar.txt --output "$tmp/$cc-real" >/dev/null 2>&1
+    done
+)
+diff -u "$tmp/gcc-real/findings.csv" "$tmp/clang-real/findings.csv"
+diff -u "$root/data/real/expected_summary.txt" "$tmp/gcc-real/summary.txt"
 echo "gcc and clang fixture reports are identical"

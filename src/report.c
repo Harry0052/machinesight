@@ -110,16 +110,49 @@ static int buf_printf(MsBuf *buf, const char *fmt, ...) {
     return stored;
 }
 
-static void format_rpm(char *dst, size_t n, int64_t milli) {
-    int64_t value = milli;
-    const char *sign = "";
-    if (value < 0) {
-        sign = "-";
-        value = -value;
+/* Decimal text of v without printf. dst must hold 21 bytes; returns the length. */
+static size_t format_i64(char *dst, int64_t v) {
+    char tmp[20];
+    size_t n = 0;
+    size_t len = 0;
+    uint64_t u = (uint64_t)v;
+    if (v < 0) {
+        dst[len++] = '-';
+        u = 0U - u;
     }
-    int64_t whole = value / 1000;
-    int64_t frac = value % 1000;
-    snprintf(dst, n, "%s%" PRId64 ".%03" PRId64, sign, whole, frac);
+    do {
+        tmp[n++] = (char)('0' + (int)(u % 10U));
+        u /= 10U;
+    } while (u != 0U);
+    while (n > 0U) {
+        dst[len++] = tmp[--n];
+    }
+    dst[len] = '\0';
+    return len;
+}
+
+/* RPM text with exactly three fractional digits. dst must hold 32 bytes. */
+static size_t format_rpm_fast(char *dst, int64_t milli) {
+    uint64_t u = (uint64_t)milli;
+    size_t len = 0;
+    if (milli < 0) {
+        dst[len++] = '-';
+        u = 0U - u;
+    }
+    len += format_i64(dst + len, (int64_t)(u / 1000U));
+    dst[len++] = '.';
+    uint64_t frac = u % 1000U;
+    dst[len++] = (char)('0' + (int)(frac / 100U));
+    dst[len++] = (char)('0' + (int)((frac / 10U) % 10U));
+    dst[len++] = (char)('0' + (int)(frac % 10U));
+    dst[len] = '\0';
+    return len;
+}
+
+static void format_rpm(char *dst, size_t n, int64_t milli) {
+    char text[32];
+    (void)format_rpm_fast(text, milli);
+    snprintf(dst, n, "%s", text);
 }
 
 static const char *disposition_name(MsDisposition disposition) {
@@ -288,16 +321,20 @@ static int append_optional_i64(MsBuf *buf, int present, int64_t value) {
     if (!present) {
         return buf_puts(buf, ",");
     }
-    return buf_printf(buf, "%" PRId64 ",", value);
+    char text[32];
+    size_t n = format_i64(text, value);
+    text[n++] = ',';
+    return buf_append(buf, text, n);
 }
 
 static int append_optional_rpm(MsBuf *buf, int present, int64_t milli) {
     if (!present) {
         return buf_puts(buf, ",");
     }
-    char text[64];
-    format_rpm(text, sizeof text, milli);
-    return buf_printf(buf, "%s,", text);
+    char text[40];
+    size_t n = format_rpm_fast(text, milli);
+    text[n++] = ',';
+    return buf_append(buf, text, n);
 }
 
 MsStatus ms_render_findings(const MsReport *report, char **text, MsError *err) {
