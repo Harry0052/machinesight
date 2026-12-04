@@ -12,7 +12,7 @@ License: MIT, same as the repository. These files are synthetic teaching data. S
 | `fixtures/demo/ORACLE.md` | `2ac51b03888bd268b1f92daf9e95a3bef96614dc85c97c575244c510434b6ba9` |
 | `fixtures/demo/expected_findings.csv` | `1999cc0433d6c057f54739728b04e8e8ae0c2e8a3bba6ed1f1e3231cb7c6d82d` |
 | `fixtures/demo/expected_intervals.csv` | `9bfedefc8ed10ae5f86ab0c4cef32d94cf3699f2fa77b14c00cd670a2c24aa04` |
-| `fixtures/demo/expected_summary.txt` | `b19761b7ae97ea0af2e1d6712ec025168de0e8a8d6e63b49367b6056ba67b956` |
+| `fixtures/demo/expected_summary.txt` | `16424c6f4f76c9fa40373f89693099b2f465621beddebe99fd5ba5a24a106559` |
 | `fixtures/demo/machine.csv` | `cffeb9a44c7c77fb48f4994d2cb39a73330563d5cff2290814e24ea234c9074d` |
 | `fixtures/demo/reference.csv` | `e2c8c9dacae2bf3013e1d275cf23f7656b64f8e5ee706f28870f67016308a0e1` |
 | `fixtures/demo/sidecar.txt` | `4330672793f6b3a3ba7e4595e381cd065eff1349b1433a20bb3f4348c46f7f89` |

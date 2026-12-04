@@ -1,5 +1,5 @@
 MachineSight RPM comparison
-machinesight_version=0.1.0
+machinesight_version=0.2.0
 report_schema=1
 schema_version=1
 calibration_status=synthetic-teaching-fixture

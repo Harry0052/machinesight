@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define MS_VERSION "0.1.0"
+#define MS_VERSION "0.2.0"
 #define MS_MAX_LINE_CHARS 511
 #define MS_MAX_FIELD_CHARS 63
 #define MS_MAX_ROWS 10000

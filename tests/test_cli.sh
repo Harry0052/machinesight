@@ -16,7 +16,7 @@ help_text=$("$BIN" --help)
 grep -q "machinesight compare" <<<"$help_text"
 grep -q "safe-to-operate" <<<"$help_text"
 version_text=$("$BIN" --version)
-grep -q "0.1.0" <<<"$version_text"
+grep -q "0.2.0" <<<"$version_text"
 
 "$BIN" demo --output "$tmp/nested/demo" >"$tmp/demo-stdout.txt" 2>"$tmp/demo-stderr.txt"
 diff -u "$ROOT/fixtures/demo/expected_summary.txt" "$tmp/nested/demo/summary.txt"
