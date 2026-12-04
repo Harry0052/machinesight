@@ -6,7 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char *ms_status_name(MsStatus status) {
+const char *ms_status_name(MsStatus status)
+{
     switch (status) {
     case MS_OK:
         return "ok";
@@ -27,7 +28,8 @@ const char *ms_status_name(MsStatus status) {
     }
 }
 
-void ms_report_free(MsReport *report) {
+void ms_report_free(MsReport *report)
+{
     if (report == NULL) {
         return;
     }
@@ -45,7 +47,8 @@ typedef struct MsBuf {
     size_t cap;
 } MsBuf;
 
-static int buf_reserve(MsBuf *buf, size_t extra) {
+static int buf_reserve(MsBuf *buf, size_t extra)
+{
     if (extra > SIZE_MAX - buf->len - 1U) {
         return -1;
     }
@@ -69,7 +72,8 @@ static int buf_reserve(MsBuf *buf, size_t extra) {
     return 0;
 }
 
-static int buf_append(MsBuf *buf, const char *text, size_t n) {
+static int buf_append(MsBuf *buf, const char *text, size_t n)
+{
     if (buf_reserve(buf, n) != 0) {
         return -1;
     }
@@ -79,14 +83,17 @@ static int buf_append(MsBuf *buf, const char *text, size_t n) {
     return 0;
 }
 
-static int buf_puts(MsBuf *buf, const char *text) {
+static int buf_puts(MsBuf *buf, const char *text)
+{
     return buf_append(buf, text, strlen(text));
 }
 
 #if defined(__GNUC__)
 __attribute__((format(printf, 2, 3)))
 #endif
-static int buf_printf(MsBuf *buf, const char *fmt, ...) {
+static int
+buf_printf(MsBuf *buf, const char *fmt, ...)
+{
     va_list ap;
     va_start(ap, fmt);
     va_list copy;
@@ -111,7 +118,8 @@ static int buf_printf(MsBuf *buf, const char *fmt, ...) {
 }
 
 /* Decimal text of v without printf. dst must hold 21 bytes; returns the length. */
-static size_t format_i64(char *dst, int64_t v) {
+static size_t format_i64(char *dst, int64_t v)
+{
     char tmp[20];
     size_t n = 0;
     size_t len = 0;
@@ -132,7 +140,8 @@ static size_t format_i64(char *dst, int64_t v) {
 }
 
 /* RPM text with exactly three fractional digits. dst must hold 32 bytes. */
-static size_t format_rpm_fast(char *dst, int64_t milli) {
+static size_t format_rpm_fast(char *dst, int64_t milli)
+{
     uint64_t u = (uint64_t)milli;
     size_t len = 0;
     if (milli < 0) {
@@ -149,13 +158,15 @@ static size_t format_rpm_fast(char *dst, int64_t milli) {
     return len;
 }
 
-static void format_rpm(char *dst, size_t n, int64_t milli) {
+static void format_rpm(char *dst, size_t n, int64_t milli)
+{
     char text[32];
     (void)format_rpm_fast(text, milli);
     snprintf(dst, n, "%s", text);
 }
 
-static const char *disposition_name(MsDisposition disposition) {
+static const char *disposition_name(MsDisposition disposition)
+{
     switch (disposition) {
     case MS_DISP_AGREE:
         return "agree";
@@ -180,7 +191,8 @@ static const char *disposition_name(MsDisposition disposition) {
     }
 }
 
-static int finish_text(MsBuf *buf, char **text, MsError *err) {
+static int finish_text(MsBuf *buf, char **text, MsError *err)
+{
     if (buf->data == NULL) {
         char *empty = malloc(1U);
         if (empty == NULL) {
@@ -196,14 +208,16 @@ static int finish_text(MsBuf *buf, char **text, MsError *err) {
     return 0;
 }
 
-static void fail_buf(MsBuf *buf, char **text, MsError *err) {
+static void fail_buf(MsBuf *buf, char **text, MsError *err)
+{
     free(buf->data);
     buf->data = NULL;
     *text = NULL;
     ms_set_error(err, NULL, 0, "out of memory while rendering a report");
 }
 
-MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **text, MsError *err) {
+MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **text, MsError *err)
+{
     MsBuf buf;
     char rpm[64];
     memset(&buf, 0, sizeof buf);
@@ -231,31 +245,35 @@ MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **t
     format_rpm(rpm, sizeof rpm, report->threshold_milli_rpm);
     failed |= buf_printf(&buf, "threshold_rpm=%s\n", rpm);
     failed |= buf_printf(&buf, "allowed_skew_ms=%" PRId64 "\n", cfg->allowed_skew_ms);
-    failed |= buf_printf(&buf, "validated_time_offset_ms=%" PRId64 "\n", cfg->validated_time_offset_ms);
+    failed |=
+        buf_printf(&buf, "validated_time_offset_ms=%" PRId64 "\n", cfg->validated_time_offset_ms);
     failed |= buf_printf(&buf, "sampling_interval_ms=%" PRId64 "\n", cfg->sampling_interval_ms);
     format_rpm(rpm, sizeof rpm, cfg->max_reference_rate_milli_rpm_per_s);
     failed |= buf_printf(&buf, "max_reference_rate_rpm_per_s=%s\n", rpm);
-    failed |= buf_puts(&buf,
-                       "tie_resolution=nearest_unused_reference_equidistant_earlier_elapsed_then_lower_"
-                       "line_machine_time_order\n");
-    failed |= buf_puts(&buf,
-                       "steady_rule=adjacent_reference_samples_inside_the_sampling_window_above_max_rate_"
-                       "are_unqualified\n");
-    failed |= buf_puts(&buf,
-                       "limitation=Comparable steady-state disagreements only. Disagreement is not an "
-                       "equipment condition, a safe-to-operate decision, or a shutdown instruction. "
-                       "Missing, dynamic, and unsynchronized spans stay unverified.\n");
+    failed |= buf_puts(
+        &buf, "tie_resolution=nearest_unused_reference_equidistant_earlier_elapsed_then_lower_"
+              "line_machine_time_order\n");
+    failed |= buf_puts(
+        &buf, "steady_rule=adjacent_reference_samples_inside_the_sampling_window_above_max_rate_"
+              "are_unqualified\n");
+    failed |= buf_puts(
+        &buf, "limitation=Comparable steady-state disagreements only. Disagreement is not an "
+              "equipment condition, a safe-to-operate decision, or a shutdown instruction. "
+              "Missing, dynamic, and unsynchronized spans stay unverified.\n");
     failed |= buf_printf(&buf, "ok_machine_rows=%zu\n", report->counts.ok_machine_rows);
     failed |= buf_printf(&buf, "ok_reference_rows=%zu\n", report->counts.ok_reference_rows);
     failed |= buf_printf(&buf, "invalid_machine_rows=%zu\n", report->counts.invalid_machine_rows);
-    failed |= buf_printf(&buf, "invalid_reference_rows=%zu\n", report->counts.invalid_reference_rows);
+    failed |=
+        buf_printf(&buf, "invalid_reference_rows=%zu\n", report->counts.invalid_reference_rows);
     failed |= buf_printf(&buf, "missing_machine_rows=%zu\n", report->counts.missing_machine_rows);
-    failed |= buf_printf(&buf, "missing_reference_rows=%zu\n", report->counts.missing_reference_rows);
+    failed |=
+        buf_printf(&buf, "missing_reference_rows=%zu\n", report->counts.missing_reference_rows);
     failed |= buf_printf(&buf, "matched_pairs=%zu\n", report->counts.matched_pairs);
     failed |= buf_printf(&buf, "valid_steady_pairs=%zu\n", report->counts.valid_steady_pairs);
     failed |= buf_printf(&buf, "agree_pairs=%zu\n", report->counts.agree_pairs);
     failed |= buf_printf(&buf, "disagree_samples=%zu\n", report->counts.disagree_samples);
-    failed |= buf_printf(&buf, "dynamic_unqualified_machine=%zu\n", report->counts.dynamic_unqualified_machine);
+    failed |= buf_printf(&buf, "dynamic_unqualified_machine=%zu\n",
+                         report->counts.dynamic_unqualified_machine);
     failed |= buf_printf(&buf, "unmatched_machine=%zu\n", report->counts.unmatched_machine);
     failed |= buf_printf(&buf, "unmatched_reference=%zu\n", report->counts.unmatched_reference);
     if (report->counts.ok_machine_rows == 0U) {
@@ -265,11 +283,13 @@ MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **t
         unsigned long long den = (unsigned long long)report->counts.ok_machine_rows;
         unsigned long long num = (unsigned long long)report->counts.valid_steady_pairs;
         unsigned long long scaled = num * 10000ULL / den;
-        failed |= buf_printf(&buf, "valid_pair_coverage=%zu/%zu\n", report->counts.valid_steady_pairs,
-                             report->counts.ok_machine_rows);
-        failed |= buf_printf(&buf, "valid_pair_coverage_decimal=%llu.%04llu\n", scaled / 10000ULL, scaled % 10000ULL);
+        failed |= buf_printf(&buf, "valid_pair_coverage=%zu/%zu\n",
+                             report->counts.valid_steady_pairs, report->counts.ok_machine_rows);
+        failed |= buf_printf(&buf, "valid_pair_coverage_decimal=%llu.%04llu\n", scaled / 10000ULL,
+                             scaled % 10000ULL);
     }
-    failed |= buf_printf(&buf, "disagreement_intervals=%zu\n", report->counts.disagreement_intervals);
+    failed |=
+        buf_printf(&buf, "disagreement_intervals=%zu\n", report->counts.disagreement_intervals);
 
     for (size_t i = 0; i < report->interval_count; i++) {
         const MsInterval *interval = &report->intervals[i];
@@ -279,12 +299,12 @@ MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **t
         format_rpm(max_rpm, sizeof max_rpm, interval->max_abs_delta_milli);
         failed |= buf_printf(&buf,
                              "interval=%zu samples=%" PRId64 " machine_lines=%" PRId64 "-%" PRId64
-                             " reference_lines=%" PRId64 "-%" PRId64 " elapsed_ms=%" PRId64 "-%" PRId64
-                             " min_abs_delta_rpm=%s max_abs_delta_rpm=%s\n",
+                             " reference_lines=%" PRId64 "-%" PRId64 " elapsed_ms=%" PRId64
+                             "-%" PRId64 " min_abs_delta_rpm=%s max_abs_delta_rpm=%s\n",
                              i + 1U, interval->sample_count, interval->start_machine_line,
                              interval->end_machine_line, interval->start_reference_line,
-                             interval->end_reference_line, interval->start_elapsed_ms, interval->end_elapsed_ms,
-                             min_rpm, max_rpm);
+                             interval->end_reference_line, interval->start_elapsed_ms,
+                             interval->end_elapsed_ms, min_rpm, max_rpm);
     }
 
     for (size_t i = 0; i < report->finding_count; i++) {
@@ -302,9 +322,11 @@ MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **t
         if (finding->has_reference) {
             snprintf(reference_line, sizeof reference_line, "%" PRId64, finding->reference_line);
         }
-        int64_t elapsed = finding->has_machine ? finding->machine_elapsed_ms : finding->reference_elapsed_ms;
-        failed |= buf_printf(&buf, "unverified machine_line=%s reference_line=%s reason=%s elapsed_ms=%" PRId64 "\n",
-                             machine_line, reference_line, disposition_name(finding->disposition), elapsed);
+        int64_t elapsed =
+            finding->has_machine ? finding->machine_elapsed_ms : finding->reference_elapsed_ms;
+        failed |= buf_printf(
+            &buf, "unverified machine_line=%s reference_line=%s reason=%s elapsed_ms=%" PRId64 "\n",
+            machine_line, reference_line, disposition_name(finding->disposition), elapsed);
     }
 
     if (failed) {
@@ -317,7 +339,8 @@ MsStatus ms_render_summary(const MsConfig *cfg, const MsReport *report, char **t
     return MS_OK;
 }
 
-static int append_optional_i64(MsBuf *buf, int present, int64_t value) {
+static int append_optional_i64(MsBuf *buf, int present, int64_t value)
+{
     if (!present) {
         return buf_puts(buf, ",");
     }
@@ -327,7 +350,8 @@ static int append_optional_i64(MsBuf *buf, int present, int64_t value) {
     return buf_append(buf, text, n);
 }
 
-static int append_optional_rpm(MsBuf *buf, int present, int64_t milli) {
+static int append_optional_rpm(MsBuf *buf, int present, int64_t milli)
+{
     if (!present) {
         return buf_puts(buf, ",");
     }
@@ -337,7 +361,8 @@ static int append_optional_rpm(MsBuf *buf, int present, int64_t milli) {
     return buf_append(buf, text, n);
 }
 
-MsStatus ms_render_findings(const MsReport *report, char **text, MsError *err) {
+MsStatus ms_render_findings(const MsReport *report, char **text, MsError *err)
+{
     MsBuf buf;
     memset(&buf, 0, sizeof buf);
     if (text == NULL || report == NULL) {
@@ -345,9 +370,10 @@ MsStatus ms_render_findings(const MsReport *report, char **text, MsError *err) {
         return MS_ERR_INTERNAL;
     }
     *text = NULL;
-    int failed = buf_puts(&buf,
-                          "disposition,machine_line,reference_line,machine_elapsed_ms,reference_elapsed_ms,"
-                          "aligned_machine_ms,offset_ms,machine_rpm,reference_rpm,abs_delta_rpm,threshold_rpm\n");
+    int failed = buf_puts(
+        &buf,
+        "disposition,machine_line,reference_line,machine_elapsed_ms,reference_elapsed_ms,"
+        "aligned_machine_ms,offset_ms,machine_rpm,reference_rpm,abs_delta_rpm,threshold_rpm\n");
     for (size_t i = 0; i < report->finding_count; i++) {
         const MsFinding *finding = &report->findings[i];
         failed |= buf_printf(&buf, "%s,", disposition_name(finding->disposition));
@@ -356,7 +382,8 @@ MsStatus ms_render_findings(const MsReport *report, char **text, MsError *err) {
         failed |= append_optional_i64(&buf, finding->has_machine, finding->machine_elapsed_ms);
         failed |= append_optional_i64(&buf, finding->has_reference, finding->reference_elapsed_ms);
         failed |= append_optional_i64(&buf, finding->has_alignment, finding->aligned_machine_ms);
-        failed |= append_optional_i64(&buf, finding->has_alignment && finding->has_reference, finding->offset_ms);
+        failed |= append_optional_i64(&buf, finding->has_alignment && finding->has_reference,
+                                      finding->offset_ms);
         failed |= append_optional_rpm(&buf, finding->has_machine, finding->machine_milli_rpm);
         failed |= append_optional_rpm(&buf, finding->has_reference, finding->reference_milli_rpm);
         failed |= append_optional_rpm(&buf, finding->has_delta, finding->abs_delta_milli);
@@ -378,7 +405,8 @@ MsStatus ms_render_findings(const MsReport *report, char **text, MsError *err) {
     return MS_OK;
 }
 
-MsStatus ms_render_intervals(const MsReport *report, char **text, MsError *err) {
+MsStatus ms_render_intervals(const MsReport *report, char **text, MsError *err)
+{
     MsBuf buf;
     memset(&buf, 0, sizeof buf);
     if (text == NULL || report == NULL) {
@@ -386,10 +414,10 @@ MsStatus ms_render_intervals(const MsReport *report, char **text, MsError *err) 
         return MS_ERR_INTERNAL;
     }
     *text = NULL;
-    int failed = buf_puts(&buf,
-                          "interval_id,samples,start_machine_line,end_machine_line,start_reference_line,"
-                          "end_reference_line,start_elapsed_ms,end_elapsed_ms,min_abs_delta_rpm,"
-                          "max_abs_delta_rpm\n");
+    int failed = buf_puts(
+        &buf, "interval_id,samples,start_machine_line,end_machine_line,start_reference_line,"
+              "end_reference_line,start_elapsed_ms,end_elapsed_ms,min_abs_delta_rpm,"
+              "max_abs_delta_rpm\n");
     for (size_t i = 0; i < report->interval_count; i++) {
         const MsInterval *interval = &report->intervals[i];
         char min_rpm[64];
@@ -397,10 +425,11 @@ MsStatus ms_render_intervals(const MsReport *report, char **text, MsError *err) 
         format_rpm(min_rpm, sizeof min_rpm, interval->min_abs_delta_milli);
         format_rpm(max_rpm, sizeof max_rpm, interval->max_abs_delta_milli);
         failed |= buf_printf(&buf,
-                             "%zu,%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64
-                             ",%s,%s\n",
-                             i + 1U, interval->sample_count, interval->start_machine_line, interval->end_machine_line,
-                             interval->start_reference_line, interval->end_reference_line, interval->start_elapsed_ms,
+                             "%zu,%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64
+                             ",%" PRId64 ",%" PRId64 ",%s,%s\n",
+                             i + 1U, interval->sample_count, interval->start_machine_line,
+                             interval->end_machine_line, interval->start_reference_line,
+                             interval->end_reference_line, interval->start_elapsed_ms,
                              interval->end_elapsed_ms, min_rpm, max_rpm);
     }
     if (failed) {

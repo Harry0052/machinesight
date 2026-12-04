@@ -1,0 +1,99 @@
+name: release
+
+# Publishes a GitHub release, and creates its tag, when a version that has no tag yet lands on main:
+# bump the version in the project manifest, add its CHANGELOG.md entry, merge. Otherwise it does nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Find an unreleased version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      released: ${{ steps.find.outputs.released }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the newest CHANGELOG version and look for its tag
+        id: find
+        run: |
+          version="$(grep -m1 -oE '^## \[?v?[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+          test -n "$version" || { echo "::error::CHANGELOG.md has no version heading"; exit 1; }
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$version is already released; nothing to do"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$version has no tag yet; releasing it"
+          fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.released == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install toolchains
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build clang lld wasi-libc libclang-rt-dev-wasm32 binaryen
+
+      - name: Build, test and package
+        run: |
+          version="${RELEASE_TAG#v}"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+          bash scripts/build-site.sh
+          mkdir -p release-artifacts
+          tar -czf "release-artifacts/machinesight-${version}-linux-x86_64.tar.gz" -C build machinesight -C .. README.md LICENSE fixtures data/real
+          tar -czf "release-artifacts/machinesight-${version}-demo-site.tar.gz" -C demo/dist .
+          (cd release-artifacts && sha256sum ./* > SHA256SUMS)
+
+      - name: Check that the CHANGELOG version matches the project manifest
+        run: |
+          version="${RELEASE_TAG#v}"
+          manifest="$(grep -oE 'VERSION [0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt | head -1 | cut -d' ' -f2)"
+          test "$manifest" = "$version" || { echo "::error::CMakeLists.txt is $manifest, CHANGELOG is $version"; exit 1; }
+          echo "Releasing $version"
+
+      - name: Extract the release notes from CHANGELOG.md
+        run: |
+          version="${RELEASE_TAG#v}"
+          awk -v v="$version" '
+            index($0, "## ") == 1 { if (found) exit; if (index($0, v)) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md" || { echo "::error::CHANGELOG.md has no entry for $version"; exit 1; }
+
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "$RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" release-artifacts/*

@@ -1,20 +1,51 @@
 # MachineSight
 
-MachineSight compares a recorded legacy machine RPM log with an independent reference tachometer log. It reports steady intervals where the readings disagree, and it keeps missing, invalid, dynamic, and unsynchronized samples unverified.
+[![Live demo](https://img.shields.io/badge/live%20demo-open-1f5fd1)](https://harry0052.github.io/machinesight/)
+[![CI](https://github.com/Harry0052/machinesight/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/machinesight/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Harry0052/machinesight)](https://github.com/Harry0052/machinesight/releases)
+[![Coverage](https://img.shields.io/endpoint?url=https://harry0052.github.io/machinesight/badges/coverage.json)](https://github.com/Harry0052/machinesight/actions/workflows/deploy-demo.yml)
 
-The person using it is a maintenance technician checking whether a benchtop display agrees with a separate sensor. The report is evidence for the next inspection. It is not a statement that equipment is safe, faulty, or ready to run, and it does not operate a machine.
+**Live demo: https://harry0052.github.io/machinesight/** (the C engine runs in your browser as WebAssembly)
 
-## Prerequisites
+Compare a legacy machine RPM readout with an independent reference sensor and flag disagreement only where the samples are comparable.
 
-- CMake 3.16 or newer
-- A C17 compiler: gcc or clang
-- A POSIX shell for the CLI test
+[![MachineSight demo](docs/assets/demo.png)](https://harry0052.github.io/machinesight/)
 
-There are no third-party libraries and the demo does not download data.
+The person using it is a maintenance technician checking whether a benchtop display agrees with a separate sensor. The report is evidence for the next inspection. It is not a statement that equipment is safe, faulty, or ready to run, and it does not operate a machine. Missing, invalid, dynamic and unsynchronized samples stay unverified.
 
-## Install, test, and demo
+## Features
 
-From a clean checkout:
+- Portable C17 engine, no third-party code: bounded CSV parser, timeline matching with a declared clock offset and skew, steady-state qualification, interval reporting.
+- Declares what it cannot check: unsupported calibration, time base or undeclared clock provenance is rejected, not guessed.
+- Separate counts for invalid, missing, dynamic and unmatched samples; valid-pair coverage is reported next to every result.
+- One engine, two front ends: the `machinesight` CLI and a WebAssembly build behind the browser demo (edit tolerance, uncertainty, rate limit, skew and clock offset live, or drop in your own logs).
+- Real data: the demo compares the ESC32 speed controller's own RPM output with an RCbenchmark RPM probe on the same motor (MIT data, see `docs/data-sources.md`).
+- Memory-safety and security work: ASan/UBSan, libFuzzer, clang-tidy, threat model, secret scan (`docs/THREAT_MODEL.md`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[machine.csv] --> P
+  R[reference.csv] --> P
+  S[sidecar.txt] --> P
+  P[parse.c: bounded parsing] --> C[compare.c: match, steady state, intervals] --> RP[report.c]
+  RP --> CLI[machinesight CLI]
+  RP --> W[wasm_api.c: WebAssembly] --> B[demo/ browser page]
+```
+
+Details and ownership rules: `docs/ARCHITECTURE.md`.
+
+## Quickstart
+
+One command for the live demo locally (needs clang with wasm32 support, wasi-libc, binaryen and Node 22; on Ubuntu `apt-get install clang lld wasi-libc libclang-rt-dev-wasm32 binaryen`):
+
+```sh
+make demo      # builds WebAssembly + site, serves http://127.0.0.1:4173/
+```
+
+CLI only (CMake 3.16+, gcc or clang, a POSIX shell):
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -23,15 +54,22 @@ ctest --test-dir build --output-on-failure
 ./build/machinesight demo --output out/demo
 ```
 
-The demo reads `fixtures/demo` and writes three files in `out/demo`:
+The built-in `demo` command reads the synthetic teaching fixture in `fixtures/demo` and writes three files in `out/demo`: `summary.txt` (also printed), `findings.csv` (one row for every machine sample and every unused reference sample) and `intervals.csv`. Diagnostics, including `report_directory=...`, go to standard error.
 
-- `summary.txt`, also printed on standard output
-- `findings.csv`, one row for every machine sample and every unused reference sample
-- `intervals.csv`, contiguous steady disagreements
+## Usage examples
 
-Diagnostics, including `report_directory=...`, go to standard error.
+Compare the real paired logs (ESC32 readout vs RCbenchmark probe):
 
-### Expected demo result
+```sh
+python3 scripts/fetch_data.py        # optional: re-download and verify the raw logs
+./build/machinesight compare \
+  --machine data/real/machine.csv --reference data/real/reference.csv \
+  --sidecar data/real/sidecar.txt --output out/real
+```
+
+Result (frozen in `data/real/expected_summary.txt`): `valid_pair_coverage=1073/1150` (93.3%), 14 disagreement intervals, 47 dynamic, 30 unmatched and 131 missing machine rows left unverified. Why the disagreements cluster at speed steps, and how sensitive they are to the clock offset: `docs/validation.md`.
+
+### Expected result for the synthetic teaching fixture
 
 The frozen demo finds every planted steady disagreement and leaves the other spans unverified:
 
@@ -53,7 +91,7 @@ disagree,6,5,5000,5000,5000,0,1120.000,1000.000,120.000,30.000
 
 Machine line 6 of `fixtures/demo/machine.csv` is `5000,1120.000,ok`. Reference line 5 of `fixtures/demo/reference.csv` is `5000,1000.000,ok`. The absolute difference is 120 RPM. The sidecar sets a 25 RPM tolerance and a 5 RPM reference allowance, so the threshold is 30 RPM.
 
-## Compare another pair of logs
+### Compare another pair of logs
 
 ```sh
 ./build/machinesight compare \
@@ -98,25 +136,37 @@ Supported calibration statuses are `synthetic-teaching-fixture` and `reference-s
 
 ## Data and hardware
 
-Every CSV in `fixtures/` was written for this repository. They are teaching numbers, not shop captures. Terms, checksums, and the generation note are in `docs/data-terms.md` and `fixtures/MANIFEST.md`.
+The demo and `data/real/` use real logs from github.com/alspitz/esc_test (MIT), pinned by commit and SHA-256 and derived by `scripts/fetch_data.py`; the only modelled quantity is the estimated clock offset, which is recorded and tested (`docs/data-sources.md`, `docs/validation.md`). The CSVs in `fixtures/` are synthetic teaching data used by the tests and are not shown in the demo (`docs/data-terms.md`).
 
-There is no live sensor, controller, or hardware demo. A physical tachometer can be used only by exporting a log that already matches this contract, with its own calibration status and clock provenance filled in by the person who measured it.
+There is no live sensor, controller, or hardware path. A physical tachometer can be used only by exporting a log that already matches this contract, with its own calibration status and clock provenance filled in by the person who measured it.
 
-## Development
+## Tests
 
 ```sh
-cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc -DMACHINESIGHT_SANITIZE=ON
-cmake --build build-san
-ctest --test-dir build-san --output-on-failure
-bash scripts/compare-compilers.sh
+make test        # CTest: parse, compare, cli (includes the real-data report diff)
+make lint        # clang-format, clang-tidy, shellcheck
+make coverage    # gcov line coverage of src/ (75.8% at v0.2.0)
+make fuzz        # libFuzzer on the CSV and sidecar parsers
+bash scripts/compare-compilers.sh   # gcc and clang reports are byte-identical
+DEMO_PORT=4205 make e2e             # Playwright against the built demo
 ```
 
-The sanitizer build enables AddressSanitizer and UndefinedBehaviorSanitizer and does not recover from those errors. `scripts/compare-compilers.sh` builds gcc and clang release binaries and diffs the demo report. GitHub Actions runs the same checks.
+Sanitizers: `cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc -DMACHINESIGHT_SANITIZE=ON && cmake --build build-san && ctest --test-dir build-san --output-on-failure`. CI runs gcc debug, clang release and gcc ASan+UBSan, the identical-compiler check, coverage, a 60 s fuzz smoke test, secret scan and dependency audit, and the demo end-to-end test. After every deploy a smoke job runs the e2e against the live site.
+
+## Tech stack
+
+C17, CMake/CTest, ASan/UBSan, libFuzzer, clang-tidy/clang-format, gcov/gcovr, clang + wasi-libc for WebAssembly, Vite + TypeScript, Playwright. Choices and rejected alternatives: `docs/foundation.md`. Performance profile and fix: `docs/PERFORMANCE.md`. Dependency licenses: `THIRD_PARTY_NOTICES.md`.
+
+## Roadmap
+
+- Clock drift (a rate, not only an offset) in the sidecar.
+- Optimal one-to-one assignment as an alternative to the greedy nearest-unused join.
+- More paired real recordings with a published calibration certificate for the reference.
 
 ## Contributing
 
-See `CONTRIBUTING.md`. Security reports go through `SECURITY.md`.
+See `CONTRIBUTING.md`. Security reports go through `SECURITY.md`. Project conduct: `CODE_OF_CONDUCT.md`.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. Data attribution: `docs/data-sources.md`.

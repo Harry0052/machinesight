@@ -71,9 +71,27 @@ int ms_wasm_run(const char *machine, size_t machine_len, const char *reference,
     return (int)st;
 }
 
-const char *ms_wasm_summary(void) { return g_summary; }
-const char *ms_wasm_findings(void) { return g_findings; }
-const char *ms_wasm_intervals(void) { return g_intervals; }
-const char *ms_wasm_error(void) { return g_error.message; }
-int ms_wasm_error_line(void) { return (int)g_error.line; }
-const char *ms_wasm_version(void) { return MS_VERSION; }
+const char *ms_wasm_summary(void)
+{
+    return g_summary;
+}
+const char *ms_wasm_findings(void)
+{
+    return g_findings;
+}
+const char *ms_wasm_intervals(void)
+{
+    return g_intervals;
+}
+const char *ms_wasm_error(void)
+{
+    return g_error.message;
+}
+int ms_wasm_error_line(void)
+{
+    return (int)g_error.line;
+}
+const char *ms_wasm_version(void)
+{
+    return MS_VERSION;
+}

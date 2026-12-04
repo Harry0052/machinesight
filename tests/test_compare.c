@@ -7,14 +7,16 @@
 
 static int g_failed = 0;
 
-static void expect_true(const char *name, int cond) {
+static void expect_true(const char *name, int cond)
+{
     if (!cond) {
         fprintf(stderr, "FAIL %s\n", name);
         g_failed++;
     }
 }
 
-static void fill_cfg(MsConfig *cfg) {
+static void fill_cfg(MsConfig *cfg)
+{
     memset(cfg, 0, sizeof(*cfg));
     cfg->schema_version = 1;
     cfg->sampling_interval_ms = 1000;
@@ -25,12 +27,14 @@ static void fill_cfg(MsConfig *cfg) {
     cfg->max_reference_rate_milli_rpm_per_s = 50000;
     snprintf(cfg->machine_source_id, sizeof cfg->machine_source_id, "machine");
     snprintf(cfg->reference_source_id, sizeof cfg->reference_source_id, "reference");
-    snprintf(cfg->clock_alignment_provenance, sizeof cfg->clock_alignment_provenance, "test-declared-offset");
+    snprintf(cfg->clock_alignment_provenance, sizeof cfg->clock_alignment_provenance,
+             "test-declared-offset");
     snprintf(cfg->calibration_status, sizeof cfg->calibration_status, "synthetic-teaching-fixture");
     snprintf(cfg->time_base, sizeof cfg->time_base, "elapsed_ms");
 }
 
-static MsSample sample_of(int64_t line, int64_t elapsed, int64_t milli, MsQuality quality) {
+static MsSample sample_of(int64_t line, int64_t elapsed, int64_t milli, MsQuality quality)
+{
     MsSample sample;
     sample.line = line;
     sample.elapsed_ms = elapsed;
@@ -39,8 +43,9 @@ static MsSample sample_of(int64_t line, int64_t elapsed, int64_t milli, MsQualit
     return sample;
 }
 
-static MsStatus compare_of(const MsConfig *cfg, const MsSample *machine, size_t mc, const MsSample *reference,
-                           size_t rc, MsReport *report) {
+static MsStatus compare_of(const MsConfig *cfg, const MsSample *machine, size_t mc,
+                           const MsSample *reference, size_t rc, MsReport *report)
+{
     MsError err;
     memset(&err, 0, sizeof err);
     memset(report, 0, sizeof(*report));
@@ -51,7 +56,8 @@ static MsStatus compare_of(const MsConfig *cfg, const MsSample *machine, size_t 
     return st;
 }
 
-static void test_bias_and_gap(void) {
+static void test_bias_and_gap(void)
+{
     MsConfig cfg;
     fill_cfg(&cfg);
     MsSample machine[3];
@@ -64,7 +70,8 @@ static void test_bias_and_gap(void) {
     MsStatus st = compare_of(&cfg, machine, 3, reference, 3, &report);
     expect_true("bias status", st == MS_OK);
     expect_true("bias one interval", st == MS_OK && report.interval_count == 1U);
-    expect_true("bias three samples", st == MS_OK && report.intervals != NULL && report.intervals[0].sample_count == 3);
+    expect_true("bias three samples",
+                st == MS_OK && report.intervals != NULL && report.intervals[0].sample_count == 3);
     expect_true("bias delta 120", st == MS_OK && report.counts.disagree_samples == 3U);
     ms_report_free(&report);
 
@@ -77,12 +84,14 @@ static void test_bias_and_gap(void) {
     expect_true("gap middle unverified", st == MS_OK && report.counts.unmatched_machine == 1U);
     expect_true("gap disagree ends", st == MS_OK && report.counts.disagree_samples == 2U);
     if (st == MS_OK && report.finding_count >= 2U) {
-        expect_true("gap middle disposition", report.findings[1].disposition == MS_DISP_UNMATCHED_MACHINE);
+        expect_true("gap middle disposition",
+                    report.findings[1].disposition == MS_DISP_UNMATCHED_MACHINE);
     }
     ms_report_free(&report);
 }
 
-static void test_threshold_and_rate(void) {
+static void test_threshold_and_rate(void)
+{
     MsConfig cfg;
     fill_cfg(&cfg);
     MsSample machine[1];
@@ -91,12 +100,14 @@ static void test_threshold_and_rate(void) {
     reference[0] = sample_of(2, 0, 1000000, MS_QUALITY_OK);
     MsReport report;
     MsStatus st = compare_of(&cfg, machine, 1, reference, 1, &report);
-    expect_true("exact threshold agrees", st == MS_OK && report.counts.agree_pairs == 1U && report.interval_count == 0U);
+    expect_true("exact threshold agrees",
+                st == MS_OK && report.counts.agree_pairs == 1U && report.interval_count == 0U);
     ms_report_free(&report);
 
     machine[0].milli_rpm = 1031000;
     st = compare_of(&cfg, machine, 1, reference, 1, &report);
-    expect_true("one rpm over threshold disagrees", st == MS_OK && report.counts.disagree_samples == 1U);
+    expect_true("one rpm over threshold disagrees",
+                st == MS_OK && report.counts.disagree_samples == 1U);
     ms_report_free(&report);
 
     MsSample steady_m[2];
@@ -106,15 +117,18 @@ static void test_threshold_and_rate(void) {
     steady_r[0] = steady_m[0];
     steady_r[1] = steady_m[1];
     st = compare_of(&cfg, steady_m, 2, steady_r, 2, &report);
-    expect_true("50 rpm/s stays qualified", st == MS_OK && report.counts.dynamic_unqualified_machine == 0U);
+    expect_true("50 rpm/s stays qualified",
+                st == MS_OK && report.counts.dynamic_unqualified_machine == 0U);
     expect_true("50 rpm/s agrees", st == MS_OK && report.counts.agree_pairs == 2U);
     ms_report_free(&report);
 
     steady_m[1].milli_rpm = 1051000;
     steady_r[1].milli_rpm = 1051000;
     st = compare_of(&cfg, steady_m, 2, steady_r, 2, &report);
-    expect_true("51 rpm/s is dynamic", st == MS_OK && report.counts.dynamic_unqualified_machine == 2U);
-    expect_true("dynamic is not a disagreement", st == MS_OK && report.counts.disagree_samples == 0U);
+    expect_true("51 rpm/s is dynamic",
+                st == MS_OK && report.counts.dynamic_unqualified_machine == 2U);
+    expect_true("dynamic is not a disagreement",
+                st == MS_OK && report.counts.disagree_samples == 0U);
     ms_report_free(&report);
 
     MsSample wide_m[2];
@@ -125,11 +139,13 @@ static void test_threshold_and_rate(void) {
     wide_r[1] = wide_m[1];
     st = compare_of(&cfg, wide_m, 2, wide_r, 2, &report);
     expect_true("gap wider than the sampling window is not a ramp",
-                st == MS_OK && report.counts.dynamic_unqualified_machine == 0U && report.counts.agree_pairs == 2U);
+                st == MS_OK && report.counts.dynamic_unqualified_machine == 0U &&
+                    report.counts.agree_pairs == 2U);
     ms_report_free(&report);
 }
 
-static void test_matching(void) {
+static void test_matching(void)
+{
     MsConfig cfg;
     fill_cfg(&cfg);
     cfg.allowed_skew_ms = 50;
@@ -170,11 +186,13 @@ static void test_matching(void) {
     cfg.allowed_skew_ms = 100;
     st = compare_of(&cfg, two_m, 2, one_r, 1, &report);
     expect_true("one reference is used once", st == MS_OK && report.counts.matched_pairs == 1U);
-    expect_true("second machine is unmatched", st == MS_OK && report.counts.unmatched_machine == 1U);
+    expect_true("second machine is unmatched",
+                st == MS_OK && report.counts.unmatched_machine == 1U);
     ms_report_free(&report);
 }
 
-static void test_quality_counts(void) {
+static void test_quality_counts(void)
+{
     MsConfig cfg;
     fill_cfg(&cfg);
     MsSample machine[3];
@@ -196,7 +214,8 @@ static void test_quality_counts(void) {
     ms_report_free(&report);
 }
 
-static void test_demo_fixture(const char *root) {
+static void test_demo_fixture(const char *root)
+{
     char machine_path[512];
     char reference_path[512];
     char sidecar_path[512];
@@ -232,12 +251,15 @@ static void test_demo_fixture(const char *root) {
     expect_true("demo coverage denominator", st == MS_OK && report.counts.ok_machine_rows == 13U);
     expect_true("demo intervals", st == MS_OK && report.interval_count == 3U);
     if (st == MS_OK && report.interval_count == 3U) {
-        expect_true("bias window", report.intervals[0].sample_count == 3 && report.intervals[0].start_machine_line == 6 &&
+        expect_true("bias window", report.intervals[0].sample_count == 3 &&
+                                       report.intervals[0].start_machine_line == 6 &&
                                        report.intervals[0].end_machine_line == 8 &&
                                        report.intervals[0].start_reference_line == 5 &&
                                        report.intervals[0].end_reference_line == 7);
-        expect_true("gap start", report.intervals[1].sample_count == 1 && report.intervals[1].start_machine_line == 13);
-        expect_true("gap end", report.intervals[2].sample_count == 1 && report.intervals[2].start_machine_line == 15);
+        expect_true("gap start", report.intervals[1].sample_count == 1 &&
+                                     report.intervals[1].start_machine_line == 13);
+        expect_true("gap end", report.intervals[2].sample_count == 1 &&
+                                   report.intervals[2].start_machine_line == 15);
     }
     expect_true("demo invalid", st == MS_OK && report.counts.invalid_machine_rows == 1U);
     expect_true("demo missing", st == MS_OK && report.counts.missing_machine_rows == 1U);
@@ -251,7 +273,8 @@ static void test_demo_fixture(const char *root) {
     if (summary != NULL) {
         expect_true("summary coverage", strstr(summary, "valid_pair_coverage=8/13") != NULL);
         expect_true("summary limitation", strstr(summary, "safe-to-operate") != NULL);
-        expect_true("summary unverified gap", strstr(summary, "reason=unmatched_machine elapsed_ms=17000") != NULL);
+        expect_true("summary unverified gap",
+                    strstr(summary, "reason=unmatched_machine elapsed_ms=17000") != NULL);
         expect_true("summary ramp", strstr(summary, "reason=dynamic_unqualified") != NULL);
         free(summary);
     }
@@ -260,7 +283,8 @@ static void test_demo_fixture(const char *root) {
     free(reference);
 }
 
-static void test_performance(void) {
+static void test_performance(void)
+{
     const size_t count = 10000U;
     MsSample *machine = calloc(count, sizeof(*machine));
     MsSample *reference = calloc(count, sizeof(*reference));
@@ -290,7 +314,8 @@ static void test_performance(void) {
     free(reference);
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     if (argc != 2) {
         fprintf(stderr, "usage: test_compare ROOT\n");
         return 2;

@@ -1,6 +1,46 @@
 # Validation
 
-Access date: 2026-11-23. The checks below use the synthetic fixtures in this repository. They are not a calibration certificate and they do not use a shop measurement.
+## Real-data run (v0.2.0)
+
+Data: the ESC32 readout against the RCbenchmark RPM probe, `data/real/` (see `docs/data-sources.md`). Rules: tolerance 100 RPM, reference uncertainty 50 RPM (threshold 150 RPM), rate limit 4,000 RPM/s, skew 100 ms. Nothing here is simulated; the only modelled quantity is the clock offset, which is estimated and tested below.
+
+| Result | Value |
+| --- | --- |
+| Valid-pair coverage | 1,073 / 1,150 ok machine rows (93.3%) |
+| Agreeing / disagreeing steady pairs | 1,057 / 16 |
+| Disagreement intervals | 14 (all but 2 are single 100 ms samples) |
+| Left unverified | 47 dynamic, 30 unmatched machine rows, 131 missing machine rows (log starts 13 s after the reference), 131 reference samples never paired |
+| Machine minus reference over the 1,073 compared pairs | mean +22.2 RPM, RMSE 178.7 RPM, median absolute 22.8 RPM, 95th percentile 91.4 RPM, maximum 3,274 RPM |
+
+The disagreements cluster at duty-step edges (see the chart on the demo page): a step changes speed by thousands of RPM within a few bins, so a few tens of milliseconds of clock error between the two instruments produces a large difference. The engine reports them as disagreements because the rate rule only marks bins dynamic when two adjacent reference samples exceed the limit; it does not claim the ESC32 reading is wrong.
+
+### Is the estimated clock offset trustworthy?
+
+Median absolute difference between the series versus the shift applied to the machine log (100 ms bins, 1,110 to 1,130 shared bins):
+
+| Shift (s) | 12.0 | 12.5 | 12.9 | **13.0** | 13.1 | 13.5 | 14.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Median abs difference (RPM) | 25.9 | 25.6 | 24.4 | **23.8** | 25.3 | 30.0 | 48.3 |
+| 90th percentile (RPM) | 881.6 | 411.9 | 83.7 | **80.9** | 91.2 | 416.5 | 845.6 |
+
+The minimum is sharp in the 90th percentile (a step edge misaligned by 0.5 s costs about 400 RPM), so the estimate is good to about +-100 ms. Feeding the engine a wrong `validated_time_offset_ms` on top of the estimate, with the same rules:
+
+| Extra offset (ms) | -500 | -200 | -100 | 0 | +100 | +200 | +500 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Disagreeing samples | 103 | 35 | 15 | 16 | 24 | 45 | 111 |
+| Intervals | 34 | 33 | 14 | 14 | 21 | 31 | 32 |
+
+Reading: disagreement counts are dominated by time alignment, not by the tolerance. That is why the sidecar must declare the offset and its provenance and why the report keeps unsynchronized spans unverified. The demo does not claim the ESC32 is miscalibrated; the data cannot show that without a calibration certificate for the probe.
+
+Reproduce: `./build/machinesight compare --machine data/real/machine.csv --reference data/real/reference.csv --sidecar data/real/sidecar.txt --output out/real` and compare with `data/real/expected_summary.txt` (a CTest case does this on every run).
+
+## Fuzzing (2026-12-04, clang 18.1.3, ASan+UBSan)
+
+`fuzz_csv`: 1,186,761 runs in 31 s, 364 coverage points; `fuzz_sidecar`: 1,837,702 runs in 31 s, 422 coverage points. No crash, leak or sanitizer report. CI repeats 60 s per target.
+
+## Synthetic engine checks (v0.1.0 evidence, still valid)
+
+Access date: 2026-11-23. The checks in this last section use the synthetic fixtures in this repository. They are not a calibration certificate and they do not use a shop measurement.
 
 ## Host
 

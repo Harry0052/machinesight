@@ -4,11 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int supported_calibration(const char *text) {
+static int supported_calibration(const char *text)
+{
     return strcmp(text, "synthetic-teaching-fixture") == 0 || strcmp(text, "reference-stated") == 0;
 }
 
-static int text_ok(const char *text) {
+static int text_ok(const char *text)
+{
     size_t n = strlen(text);
     if (n == 0U || n >= (size_t)MS_TEXT_CAP) {
         return 0;
@@ -22,7 +24,8 @@ static int text_ok(const char *text) {
     return 1;
 }
 
-MsStatus ms_validate_config(const MsConfig *cfg, MsError *err) {
+MsStatus ms_validate_config(const MsConfig *cfg, MsError *err)
+{
     if (cfg == NULL) {
         ms_set_error(err, NULL, 0, "configuration is missing");
         return MS_ERR_INTERNAL;
@@ -35,7 +38,8 @@ MsStatus ms_validate_config(const MsConfig *cfg, MsError *err) {
         ms_set_error(err, NULL, 0, "sampling_interval_ms is outside the supported range");
         return MS_ERR_INPUT;
     }
-    if (cfg->validated_time_offset_ms < -MS_MAX_OFFSET_MS || cfg->validated_time_offset_ms > MS_MAX_OFFSET_MS) {
+    if (cfg->validated_time_offset_ms < -MS_MAX_OFFSET_MS ||
+        cfg->validated_time_offset_ms > MS_MAX_OFFSET_MS) {
         ms_set_error(err, NULL, 0, "validated_time_offset_ms is outside the supported range");
         return MS_ERR_INPUT;
     }
@@ -43,9 +47,12 @@ MsStatus ms_validate_config(const MsConfig *cfg, MsError *err) {
         ms_set_error(err, NULL, 0, "allowed_skew_ms is outside the supported range");
         return MS_ERR_INPUT;
     }
-    if (cfg->reference_uncertainty_milli_rpm < 0 || cfg->reference_uncertainty_milli_rpm > MS_MAX_RPM_MILLI ||
-        cfg->comparison_tolerance_milli_rpm < 0 || cfg->comparison_tolerance_milli_rpm > MS_MAX_RPM_MILLI) {
-        ms_set_error(err, NULL, 0, "tolerance or reference uncertainty is outside the supported range");
+    if (cfg->reference_uncertainty_milli_rpm < 0 ||
+        cfg->reference_uncertainty_milli_rpm > MS_MAX_RPM_MILLI ||
+        cfg->comparison_tolerance_milli_rpm < 0 ||
+        cfg->comparison_tolerance_milli_rpm > MS_MAX_RPM_MILLI) {
+        ms_set_error(err, NULL, 0,
+                     "tolerance or reference uncertainty is outside the supported range");
         return MS_ERR_INPUT;
     }
     if (cfg->comparison_tolerance_milli_rpm > INT64_MAX - cfg->reference_uncertainty_milli_rpm) {
@@ -61,21 +68,25 @@ MsStatus ms_validate_config(const MsConfig *cfg, MsError *err) {
         ms_set_error(err, NULL, 0, "source ids must be printable and non-empty");
         return MS_ERR_INPUT;
     }
-    if (!text_ok(cfg->clock_alignment_provenance) || strcmp(cfg->clock_alignment_provenance, "undeclared") == 0) {
-        ms_set_error(err, NULL, 0,
-                     "clock alignment provenance is required; refusing to compare without an explicit "
-                     "validated time offset source");
+    if (!text_ok(cfg->clock_alignment_provenance) ||
+        strcmp(cfg->clock_alignment_provenance, "undeclared") == 0) {
+        ms_set_error(
+            err, NULL, 0,
+            "clock alignment provenance is required; refusing to compare without an explicit "
+            "validated time offset source");
         return MS_ERR_UNSUPPORTED;
     }
     if (!supported_calibration(cfg->calibration_status)) {
-        ms_set_error(err, NULL, 0,
-                     "unsupported calibration_status '%s'; supported values are synthetic-teaching-fixture "
-                     "and reference-stated",
-                     cfg->calibration_status);
+        ms_set_error(
+            err, NULL, 0,
+            "unsupported calibration_status '%s'; supported values are synthetic-teaching-fixture "
+            "and reference-stated",
+            cfg->calibration_status);
         return MS_ERR_UNSUPPORTED;
     }
     if (strcmp(cfg->time_base, "elapsed_ms") != 0) {
-        ms_set_error(err, NULL, 0, "unsupported time_base '%s'; supported value is elapsed_ms", cfg->time_base);
+        ms_set_error(err, NULL, 0, "unsupported time_base '%s'; supported value is elapsed_ms",
+                     cfg->time_base);
         return MS_ERR_UNSUPPORTED;
     }
     if (cfg->sampling_interval_ms > INT64_MAX - cfg->allowed_skew_ms) {
@@ -85,7 +96,9 @@ MsStatus ms_validate_config(const MsConfig *cfg, MsError *err) {
     return MS_OK;
 }
 
-static MsStatus validate_samples(const char *which, const MsSample *samples, size_t count, MsError *err) {
+static MsStatus validate_samples(const char *which, const MsSample *samples, size_t count,
+                                 MsError *err)
+{
     if (count > (size_t)MS_MAX_ROWS) {
         ms_set_error(err, which, 0, "row limit of %d exceeded", MS_MAX_ROWS);
         return MS_ERR_LIMIT;
@@ -123,7 +136,9 @@ static MsStatus validate_samples(const char *which, const MsSample *samples, siz
     return MS_OK;
 }
 
-static void count_qualities(const MsSample *samples, size_t count, size_t *ok, size_t *invalid, size_t *missing) {
+static void count_qualities(const MsSample *samples, size_t count, size_t *ok, size_t *invalid,
+                            size_t *missing)
+{
     *ok = 0;
     *invalid = 0;
     *missing = 0;
@@ -138,7 +153,8 @@ static void count_qualities(const MsSample *samples, size_t count, size_t *ok, s
     }
 }
 
-static int rate_exceeds(int64_t delta_milli, int64_t dt_ms, int64_t max_milli_per_s) {
+static int rate_exceeds(int64_t delta_milli, int64_t dt_ms, int64_t max_milli_per_s)
+{
     if (dt_ms <= 0) {
         return 0;
     }
@@ -155,7 +171,9 @@ static int rate_exceeds(int64_t delta_milli, int64_t dt_ms, int64_t max_milli_pe
     return left > max_milli_per_s * dt_ms;
 }
 
-static void mark_dynamic(const MsConfig *cfg, const MsSample *reference, size_t count, unsigned char *dynamic) {
+static void mark_dynamic(const MsConfig *cfg, const MsSample *reference, size_t count,
+                         unsigned char *dynamic)
+{
     size_t previous = SIZE_MAX;
     int64_t window = cfg->sampling_interval_ms + cfg->allowed_skew_ms;
     for (size_t i = 0; i < count; i++) {
@@ -177,7 +195,8 @@ static void mark_dynamic(const MsConfig *cfg, const MsSample *reference, size_t 
 }
 
 static void consider_reference(const MsSample *reference, size_t index, const unsigned char *used,
-                               int64_t aligned, int64_t skew, size_t *best, int64_t *best_dist) {
+                               int64_t aligned, int64_t skew, size_t *best, int64_t *best_dist)
+{
     if (reference->quality != MS_QUALITY_OK || used[index] != 0U) {
         return;
     }
@@ -195,7 +214,8 @@ static void consider_reference(const MsSample *reference, size_t index, const un
 }
 
 static size_t nearest_reference(const MsSample *reference, size_t count, const unsigned char *used,
-                                int64_t aligned, int64_t skew) {
+                                int64_t aligned, int64_t skew)
+{
     size_t lo = 0;
     size_t hi = count;
     while (lo < hi) {
@@ -234,21 +254,25 @@ static size_t nearest_reference(const MsSample *reference, size_t count, const u
     return best;
 }
 
-static void fill_machine(MsFinding *finding, const MsSample *sample) {
+static void fill_machine(MsFinding *finding, const MsSample *sample)
+{
     finding->has_machine = 1;
     finding->machine_line = sample->line;
     finding->machine_elapsed_ms = sample->elapsed_ms;
     finding->machine_milli_rpm = sample->milli_rpm;
 }
 
-static void fill_reference(MsFinding *finding, const MsSample *sample) {
+static void fill_reference(MsFinding *finding, const MsSample *sample)
+{
     finding->has_reference = 1;
     finding->reference_line = sample->line;
     finding->reference_elapsed_ms = sample->elapsed_ms;
     finding->reference_milli_rpm = sample->milli_rpm;
 }
 
-static void add_delta(MsFinding *finding, int64_t machine_milli, int64_t reference_milli, int64_t threshold) {
+static void add_delta(MsFinding *finding, int64_t machine_milli, int64_t reference_milli,
+                      int64_t threshold)
+{
     int64_t delta = machine_milli - reference_milli;
     if (delta < 0) {
         delta = -delta;
@@ -258,7 +282,8 @@ static void add_delta(MsFinding *finding, int64_t machine_milli, int64_t referen
     finding->threshold_milli = threshold;
 }
 
-static int add_i64(int64_t left, int64_t right, int64_t *out) {
+static int add_i64(int64_t left, int64_t right, int64_t *out)
+{
     if (right > 0 && left > INT64_MAX - right) {
         return -1;
     }
@@ -269,7 +294,8 @@ static int add_i64(int64_t left, int64_t right, int64_t *out) {
     return 0;
 }
 
-static void build_intervals(const MsConfig *cfg, MsReport *report) {
+static void build_intervals(const MsConfig *cfg, MsReport *report)
+{
     size_t capacity = report->counts.disagree_samples;
     if (capacity == 0U) {
         report->intervals = NULL;
@@ -301,7 +327,8 @@ static void build_intervals(const MsConfig *cfg, MsReport *report) {
                     break;
                 }
             }
-            int64_t dt = finding->machine_elapsed_ms - report->findings[previous].machine_elapsed_ms;
+            int64_t dt =
+                finding->machine_elapsed_ms - report->findings[previous].machine_elapsed_ms;
             if (!between && dt > 0 && dt <= window) {
                 extend = 1;
             }
@@ -339,7 +366,9 @@ static void build_intervals(const MsConfig *cfg, MsReport *report) {
 }
 
 MsStatus ms_compare(const MsConfig *cfg, const MsSample *machine, size_t machine_count,
-                    const MsSample *reference, size_t reference_count, MsReport *report, MsError *err) {
+                    const MsSample *reference, size_t reference_count, MsReport *report,
+                    MsError *err)
+{
     if (report == NULL) {
         ms_set_error(err, NULL, 0, "internal compare call is missing a report");
         return MS_ERR_INTERNAL;
@@ -366,8 +395,8 @@ MsStatus ms_compare(const MsConfig *cfg, const MsSample *machine, size_t machine
     report->threshold_milli_rpm = threshold;
     report->counts.machine_rows = machine_count;
     report->counts.reference_rows = reference_count;
-    count_qualities(machine, machine_count, &report->counts.ok_machine_rows, &report->counts.invalid_machine_rows,
-                    &report->counts.missing_machine_rows);
+    count_qualities(machine, machine_count, &report->counts.ok_machine_rows,
+                    &report->counts.invalid_machine_rows, &report->counts.missing_machine_rows);
     count_qualities(reference, reference_count, &report->counts.ok_reference_rows,
                     &report->counts.invalid_reference_rows, &report->counts.missing_reference_rows);
 
@@ -424,8 +453,9 @@ MsStatus ms_compare(const MsConfig *cfg, const MsSample *machine, size_t machine
         }
         finding->has_alignment = 1;
         finding->aligned_machine_ms = aligned;
-        size_t match = nearest_reference(reference, reference_count, used, aligned, cfg->allowed_skew_ms);
-        if (match == SIZE_MAX) {
+        size_t match =
+            nearest_reference(reference, reference_count, used, aligned, cfg->allowed_skew_ms);
+        if (match == SIZE_MAX || used == NULL) {
             finding->disposition = MS_DISP_UNMATCHED_MACHINE;
             report->counts.unmatched_machine += 1U;
             finding_count += 1U;

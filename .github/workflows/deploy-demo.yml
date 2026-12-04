@@ -1,0 +1,109 @@
+name: deploy-demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://harry0052.github.io/machinesight/
+
+jobs:
+  deploy:
+    name: Build and publish the demo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install toolchains
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build gcovr clang lld wasi-libc libclang-rt-dev-wasm32 binaryen
+
+      - name: Run the tests with coverage
+        run: |
+          pct="$(bash scripts/coverage.sh)"
+          echo "COVERAGE_PCT=${pct}" >> "$GITHUB_ENV"
+          echo "C line coverage: ${pct}%"
+
+      - name: Verify the real data derivation
+        run: python3 scripts/fetch_data.py --check
+
+      - name: Build the site
+        run: bash scripts/build-site.sh
+
+      - name: Add the coverage badge endpoint
+        run: |
+          mkdir -p demo/dist/badges
+          node scripts/coverage-badge.mjs "$COVERAGE_PCT" > demo/dist/badges/coverage.json
+
+      - name: Check the site before publishing
+        run: |
+          test -f demo/dist/index.html
+          test "$(jq -r .commit demo/dist/version.json)" = "$GITHUB_SHA"
+
+      - name: Publish to the gh-pages branch
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: demo/dist
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+
+  smoke:
+    name: Verify the live demo
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Wait until the live site serves this commit
+        run: |
+          for attempt in $(seq 1 60); do
+            got="$(curl -fsS "${SITE_URL}version.json?t=${GITHUB_RUN_ID}-${attempt}" | jq -r .commit 2>/dev/null || true)"
+            if [ "$got" = "$GITHUB_SHA" ]; then
+              echo "::notice::${SITE_URL} serves commit ${got}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::${SITE_URL} did not serve ${GITHUB_SHA} within 10 minutes (last seen: ${got:-nothing})"
+          exit 1
+
+      - name: Install the end-to-end test dependencies
+        working-directory: demo
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the end-to-end tests against the live site
+        working-directory: demo
+        env:
+          BASE_URL: ${{ env.SITE_URL }}
+        run: |
+          npm run e2e -- --trace off
+          echo "::notice::End-to-end tests passed against ${SITE_URL}: WebAssembly engine ran the real ESC32 vs RCbenchmark logs and reported 1,073/1,150 comparable samples and 14 disagreement intervals"

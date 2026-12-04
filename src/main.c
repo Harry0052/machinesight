@@ -6,9 +6,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
-static void print_help(FILE *fp) {
-    fputs("machinesight " MS_VERSION
-          "\n"
+static void print_help(FILE *fp)
+{
+    fputs("machinesight " MS_VERSION "\n"
           "Compare a legacy machine RPM log with an independent reference log.\n"
           "\n"
           "Usage:\n"
@@ -34,7 +34,8 @@ static void print_help(FILE *fp) {
           fp);
 }
 
-static int needs_value(int argc, char **argv, int index, const char *flag) {
+static int needs_value(int argc, char **argv, int index, const char *flag)
+{
     if (index + 1 >= argc || argv[index + 1][0] == '\0') {
         fprintf(stderr, "missing value for %s\n", flag);
         return -1;
@@ -42,7 +43,8 @@ static int needs_value(int argc, char **argv, int index, const char *flag) {
     return 0;
 }
 
-static int take_flag(int *seen, const char **slot, const char *value, const char *flag) {
+static int take_flag(int *seen, const char **slot, const char *value, const char *flag)
+{
     if (*seen) {
         fprintf(stderr, "repeated flag %s\n", flag);
         return -1;
@@ -56,7 +58,8 @@ static int take_flag(int *seen, const char **slot, const char *value, const char
     return 0;
 }
 
-static MsStatus write_text_file(const char *dir, const char *name, const char *text, MsError *err) {
+static MsStatus write_text_file(const char *dir, const char *name, const char *text, MsError *err)
+{
     char path[512];
     int wrote = snprintf(path, sizeof path, "%s/%s", dir, name);
     if (wrote < 0 || (size_t)wrote >= sizeof path) {
@@ -81,7 +84,8 @@ static MsStatus write_text_file(const char *dir, const char *name, const char *t
     return MS_OK;
 }
 
-static MsStatus ensure_dir(const char *dir, MsError *err) {
+static MsStatus ensure_dir(const char *dir, MsError *err)
+{
     char buf[512];
     size_t n = strlen(dir);
     if (n == 0U || n >= sizeof buf) {
@@ -112,8 +116,9 @@ static MsStatus ensure_dir(const char *dir, MsError *err) {
     return MS_OK;
 }
 
-static MsStatus run_compare(const char *machine_path, const char *reference_path, const char *sidecar_path,
-                            const char *output, MsError *err) {
+static MsStatus run_compare(const char *machine_path, const char *reference_path,
+                            const char *sidecar_path, const char *output, MsError *err)
+{
     MsConfig cfg;
     MsSample *machine = NULL;
     MsSample *reference = NULL;
@@ -180,14 +185,16 @@ static MsStatus run_compare(const char *machine_path, const char *reference_path
     return st;
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     MsError err;
     memset(&err, 0, sizeof err);
     if (argc < 2) {
         print_help(stderr);
         return MS_ERR_USAGE;
     }
-    if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0) {
+    if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 ||
+        strcmp(argv[1], "help") == 0) {
         print_help(stdout);
         return MS_OK;
     }
@@ -268,7 +275,8 @@ int main(int argc, char **argv) {
     if (is_demo) {
         FILE *probe = fopen("fixtures/demo/machine.csv", "rb");
         if (probe == NULL) {
-            fprintf(stderr, "demo fixtures not found in ./fixtures/demo; run this command from the repository root\n");
+            fprintf(stderr, "demo fixtures not found in ./fixtures/demo; run this command from the "
+                            "repository root\n");
             return MS_ERR_INPUT;
         }
         fclose(probe);

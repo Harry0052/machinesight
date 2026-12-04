@@ -13,9 +13,11 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-5. Run `bash scripts/compare-compilers.sh` when both gcc and clang are installed.
+5. Run `make lint` and `bash scripts/compare-compilers.sh` when both gcc and clang are installed.
 6. For a change that touches parsing or arithmetic, also configure with `-DMACHINESIGHT_SANITIZE=ON` and rerun the tests.
 
-Use a conventional commit subject (`feat`, `fix`, `docs`, `test`, `ci`, `chore`, or `refactor`). Do not commit build directories, credentials, or field logs. See `docs/data-terms.md`.
+Use a conventional commit subject (`feat`, `fix`, `docs`, `test`, `ci`, `chore`, or `refactor`). The browser demo (`make demo`) is built from the same C sources; keep `data/real/` in step with `python3 scripts/fetch_data.py --check`.
+
+Do not commit build directories, credentials, or field logs. See `docs/data-terms.md`.
 
 This program must not gain a path that starts, stops, or declares equipment safe to operate.

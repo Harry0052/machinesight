@@ -6,7 +6,8 @@
 
 static int g_failed = 0;
 
-static void expect_status(const char *name, MsStatus got, MsStatus want, const MsError *err) {
+static void expect_status(const char *name, MsStatus got, MsStatus want, const MsError *err)
+{
     if (got != want) {
         fprintf(stderr, "FAIL %s status %d (%s) message: %s\n", name, (int)got, ms_status_name(got),
                 err->message);
@@ -14,28 +15,29 @@ static void expect_status(const char *name, MsStatus got, MsStatus want, const M
     }
 }
 
-static void expect_true(const char *name, int cond) {
+static void expect_true(const char *name, int cond)
+{
     if (!cond) {
         fprintf(stderr, "FAIL %s\n", name);
         g_failed++;
     }
 }
 
-static const char *DEMO_SIDE =
-    "schema_version=1\n"
-    "sampling_interval_ms=1000\n"
-    "machine_source_id=legacy-bench-demo\n"
-    "reference_source_id=ref-tach-demo\n"
-    "validated_time_offset_ms=0\n"
-    "allowed_skew_ms=100\n"
-    "reference_uncertainty_rpm=5\n"
-    "comparison_tolerance_rpm=25\n"
-    "max_reference_rate_rpm_per_s=50\n"
-    "clock_alignment_provenance=fixture-declared-zero-offset\n"
-    "calibration_status=synthetic-teaching-fixture\n"
-    "time_base=elapsed_ms\n";
+static const char *DEMO_SIDE = "schema_version=1\n"
+                               "sampling_interval_ms=1000\n"
+                               "machine_source_id=legacy-bench-demo\n"
+                               "reference_source_id=ref-tach-demo\n"
+                               "validated_time_offset_ms=0\n"
+                               "allowed_skew_ms=100\n"
+                               "reference_uncertainty_rpm=5\n"
+                               "comparison_tolerance_rpm=25\n"
+                               "max_reference_rate_rpm_per_s=50\n"
+                               "clock_alignment_provenance=fixture-declared-zero-offset\n"
+                               "calibration_status=synthetic-teaching-fixture\n"
+                               "time_base=elapsed_ms\n";
 
-static void test_valid_and_edges(void) {
+static void test_valid_and_edges(void)
+{
     MsError err;
     MsSample *samples = NULL;
     size_t count = 0;
@@ -106,7 +108,8 @@ static void test_valid_and_edges(void) {
     expect_true("long message", strstr(err.message, "511") != NULL);
 }
 
-static void test_row_limit(void) {
+static void test_row_limit(void)
+{
     size_t cap = 64U + 10001U * 32U;
     char *text = malloc(cap);
     expect_true("row limit allocation", text != NULL);
@@ -137,7 +140,8 @@ static void test_row_limit(void) {
     free(text);
 }
 
-static void test_sidecar(void) {
+static void test_sidecar(void)
+{
     MsError err;
     MsConfig cfg;
     memset(&err, 0, sizeof err);
@@ -150,19 +154,18 @@ static void test_sidecar(void) {
         expect_true("skew", cfg.allowed_skew_ms == 100);
     }
 
-    const char *uncal =
-        "schema_version=1\n"
-        "sampling_interval_ms=1000\n"
-        "machine_source_id=machine\n"
-        "reference_source_id=reference\n"
-        "validated_time_offset_ms=0\n"
-        "allowed_skew_ms=100\n"
-        "reference_uncertainty_rpm=5\n"
-        "comparison_tolerance_rpm=25\n"
-        "max_reference_rate_rpm_per_s=50\n"
-        "clock_alignment_provenance=fixture-declared-zero-offset\n"
-        "calibration_status=uncalibrated\n"
-        "time_base=elapsed_ms\n";
+    const char *uncal = "schema_version=1\n"
+                        "sampling_interval_ms=1000\n"
+                        "machine_source_id=machine\n"
+                        "reference_source_id=reference\n"
+                        "validated_time_offset_ms=0\n"
+                        "allowed_skew_ms=100\n"
+                        "reference_uncertainty_rpm=5\n"
+                        "comparison_tolerance_rpm=25\n"
+                        "max_reference_rate_rpm_per_s=50\n"
+                        "clock_alignment_provenance=fixture-declared-zero-offset\n"
+                        "calibration_status=uncalibrated\n"
+                        "time_base=elapsed_ms\n";
     memset(&err, 0, sizeof err);
     st = ms_parse_sidecar(uncal, strlen(uncal), "uncal.txt", &cfg, &err);
     expect_status("uncalibrated", st, MS_ERR_UNSUPPORTED, &err);
@@ -191,7 +194,8 @@ static void test_sidecar(void) {
     expect_true("missing key name", strstr(err.message, "sampling_interval_ms") != NULL);
 }
 
-int main(void) {
+int main(void)
+{
     test_valid_and_edges();
     test_row_limit();
     test_sidecar();

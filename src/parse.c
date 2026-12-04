@@ -11,7 +11,8 @@
 #if defined(__GNUC__)
 __attribute__((format(printf, 4, 5)))
 #endif
-void ms_set_error(MsError *err, const char *path, int64_t line, const char *fmt, ...) {
+void ms_set_error(MsError *err, const char *path, int64_t line, const char *fmt, ...)
+{
     char detail[640];
     va_list ap;
 
@@ -71,7 +72,8 @@ void ms_set_error(MsError *err, const char *path, int64_t line, const char *fmt,
     err->message[pos] = '\0';
 }
 
-static void trim_span(const char **start, size_t *len) {
+static void trim_span(const char **start, size_t *len)
+{
     const char *s = *start;
     size_t n = *len;
     while (n > 0U && (s[0] == ' ' || s[0] == '\t')) {
@@ -86,7 +88,8 @@ static void trim_span(const char **start, size_t *len) {
 }
 
 static MsStatus next_line(const char *data, size_t length, size_t *index, int64_t *line_no,
-                          const char *name, const char **ptr, size_t *len, int *got, MsError *err) {
+                          const char *name, const char **ptr, size_t *len, int *got, MsError *err)
+{
     *got = 0;
     if (*index >= length) {
         return MS_OK;
@@ -119,7 +122,8 @@ static MsStatus next_line(const char *data, size_t length, size_t *index, int64_
     *line_no += 1;
 
     if (saw_nul) {
-        ms_set_error(err, name, current, "embedded NUL byte; remove the NUL and keep the row as text");
+        ms_set_error(err, name, current,
+                     "embedded NUL byte; remove the NUL and keep the row as text");
         return MS_ERR_INPUT;
     }
     if (too_long) {
@@ -132,7 +136,8 @@ static MsStatus next_line(const char *data, size_t length, size_t *index, int64_
     }
     for (size_t k = 0; k < raw; k++) {
         if (data[start + k] == '\r') {
-            ms_set_error(err, name, current, "carriage return is only allowed at the end of a line");
+            ms_set_error(err, name, current,
+                         "carriage return is only allowed at the end of a line");
             return MS_ERR_INPUT;
         }
     }
@@ -142,7 +147,9 @@ static MsStatus next_line(const char *data, size_t length, size_t *index, int64_
     return MS_OK;
 }
 
-static int parse_i64(const char *text, int64_t min_v, int64_t max_v, int64_t *out, const char **reason) {
+static int parse_i64(const char *text, int64_t min_v, int64_t max_v, int64_t *out,
+                     const char **reason)
+{
     size_t i = 0;
     int neg = 0;
     if (text[0] == '\0') {
@@ -182,7 +189,8 @@ static int parse_i64(const char *text, int64_t min_v, int64_t max_v, int64_t *ou
     return 0;
 }
 
-static int parse_rpm_milli(const char *text, int64_t *milli, const char **reason) {
+static int parse_rpm_milli(const char *text, int64_t *milli, const char **reason)
+{
     if (text[0] == '\0') {
         *reason = "rpm is empty";
         return -1;
@@ -244,7 +252,8 @@ static int parse_rpm_milli(const char *text, int64_t *milli, const char **reason
 }
 
 static MsStatus copy_token(char *dst, size_t cap, const char *src, size_t n, const char *name,
-                           int64_t line, const char *key, MsError *err) {
+                           int64_t line, const char *key, MsError *err)
+{
     if (n == 0U) {
         ms_set_error(err, name, line, "%s is empty", key);
         return MS_ERR_INPUT;
@@ -266,7 +275,8 @@ static MsStatus copy_token(char *dst, size_t cap, const char *src, size_t n, con
 }
 
 static MsStatus field_text(const char *src, size_t n, char *dst, size_t cap, const char *name,
-                           int64_t line, const char *label, MsError *err) {
+                           int64_t line, const char *label, MsError *err)
+{
     if (n >= cap) {
         ms_set_error(err, name, line, "%s exceeds %d characters", label, MS_MAX_FIELD_CHARS);
         return MS_ERR_LIMIT;
@@ -276,13 +286,15 @@ static MsStatus field_text(const char *src, size_t n, char *dst, size_t cap, con
     return MS_OK;
 }
 
-static int header_matches(const char *s, size_t n) {
+static int header_matches(const char *s, size_t n)
+{
     static const char hdr[] = "elapsed_ms,rpm,quality";
     return n == sizeof hdr - 1U && memcmp(s, hdr, sizeof hdr - 1U) == 0;
 }
 
 static MsStatus push_sample(MsSample **rows, size_t *count, size_t *cap, MsSample sample,
-                            const char *name, int64_t line, MsError *err) {
+                            const char *name, int64_t line, MsError *err)
+{
     if (*count >= (size_t)MS_MAX_ROWS) {
         ms_set_error(err, name, line, "row limit of %d exceeded; split the log", MS_MAX_ROWS);
         return MS_ERR_LIMIT;
@@ -306,7 +318,8 @@ static MsStatus push_sample(MsSample **rows, size_t *count, size_t *cap, MsSampl
 }
 
 MsStatus ms_parse_csv(const char *data, size_t length, const char *name, MsSample **samples,
-                      size_t *count, MsError *err) {
+                      size_t *count, MsError *err)
+{
     MsSample *rows = NULL;
     size_t nrows = 0;
     size_t cap = 0;
@@ -368,7 +381,8 @@ MsStatus ms_parse_csv(const char *data, size_t length, const char *name, MsSampl
             }
         }
         if (commas != 2U) {
-            ms_set_error(err, name, current, "expected 3 comma-separated fields (elapsed_ms,rpm,quality)");
+            ms_set_error(err, name, current,
+                         "expected 3 comma-separated fields (elapsed_ms,rpm,quality)");
             free(rows);
             return MS_ERR_INPUT;
         }
@@ -387,7 +401,8 @@ MsStatus ms_parse_csv(const char *data, size_t length, const char *name, MsSampl
         char elapsed_text[MS_MAX_FIELD_CHARS + 1];
         char rpm_text[MS_MAX_FIELD_CHARS + 1];
         char quality_text[MS_MAX_FIELD_CHARS + 1];
-        st = field_text(fs[0], fl[0], elapsed_text, sizeof elapsed_text, name, current, "elapsed_ms", err);
+        st = field_text(fs[0], fl[0], elapsed_text, sizeof elapsed_text, name, current,
+                        "elapsed_ms", err);
         if (st != MS_OK) {
             free(rows);
             return st;
@@ -397,7 +412,8 @@ MsStatus ms_parse_csv(const char *data, size_t length, const char *name, MsSampl
             free(rows);
             return st;
         }
-        st = field_text(fs[2], fl[2], quality_text, sizeof quality_text, name, current, "quality", err);
+        st = field_text(fs[2], fl[2], quality_text, sizeof quality_text, name, current, "quality",
+                        err);
         if (st != MS_OK) {
             free(rows);
             return st;
@@ -501,7 +517,8 @@ static const char *const SIDE_KEYS[KEY_COUNT] = {
     "time_base",
 };
 
-static int lookup_key(const char *text) {
+static int lookup_key(const char *text)
+{
     for (int i = 0; i < KEY_COUNT; i++) {
         if (strcmp(text, SIDE_KEYS[i]) == 0) {
             return i;
@@ -510,7 +527,8 @@ static int lookup_key(const char *text) {
     return -1;
 }
 
-static int line_is_comment(const char *s, size_t n) {
+static int line_is_comment(const char *s, size_t n)
+{
     size_t i = 0;
     while (i < n && (s[i] == ' ' || s[i] == '\t')) {
         i++;
@@ -519,7 +537,8 @@ static int line_is_comment(const char *s, size_t n) {
 }
 
 MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsConfig *cfg,
-                          MsError *err) {
+                          MsError *err)
+{
     int seen[KEY_COUNT];
     size_t index = 0;
     int64_t line_no = 1;
@@ -588,8 +607,8 @@ MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsC
 
         char value[MS_TEXT_CAP];
         const char *reason = NULL;
-        if (id == KEY_MACHINE || id == KEY_REFERENCE || id == KEY_PROVENANCE || id == KEY_CALIBRATION ||
-            id == KEY_TIME_BASE) {
+        if (id == KEY_MACHINE || id == KEY_REFERENCE || id == KEY_PROVENANCE ||
+            id == KEY_CALIBRATION || id == KEY_TIME_BASE) {
             st = copy_token(value, sizeof value, vs, vn, name, current, key, err);
             if (st != MS_OK) {
                 return st;
@@ -604,8 +623,8 @@ MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsC
         if (id == KEY_SCHEMA) {
             int64_t schema = 0;
             if (parse_i64(value, 1, 1, &schema, &reason) != 0) {
-                ms_set_error(err, name, current, "unsupported schema_version '%s'; supported value is 1",
-                             value);
+                ms_set_error(err, name, current,
+                             "unsupported schema_version '%s'; supported value is 1", value);
                 return MS_ERR_UNSUPPORTED;
             }
             cfg->schema_version = (int32_t)schema;
@@ -615,8 +634,8 @@ MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsC
                 return MS_ERR_INPUT;
             }
         } else if (id == KEY_OFFSET) {
-            if (parse_i64(value, -MS_MAX_OFFSET_MS, MS_MAX_OFFSET_MS, &cfg->validated_time_offset_ms,
-                          &reason) != 0) {
+            if (parse_i64(value, -MS_MAX_OFFSET_MS, MS_MAX_OFFSET_MS,
+                          &cfg->validated_time_offset_ms, &reason) != 0) {
                 ms_set_error(err, name, current, "validated_time_offset_ms %s", reason);
                 return MS_ERR_INPUT;
             }
@@ -632,7 +651,8 @@ MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsC
                 return MS_ERR_INPUT;
             }
             if (id == KEY_RATE && milli > MS_MAX_RATE_MILLI_PER_S) {
-                ms_set_error(err, name, current, "max_reference_rate_rpm_per_s exceeds the supported range");
+                ms_set_error(err, name, current,
+                             "max_reference_rate_rpm_per_s exceeds the supported range");
                 return MS_ERR_INPUT;
             }
             if (id == KEY_UNCERTAINTY) {
@@ -648,14 +668,16 @@ MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsC
             memcpy(cfg->reference_source_id, value, strlen(value) + 1U);
         } else if (id == KEY_PROVENANCE) {
             if (strcmp(value, "undeclared") == 0) {
-                ms_set_error(err, name, current,
-                             "clock alignment provenance is required; refusing to compare without an "
-                             "explicit validated time offset source");
+                ms_set_error(
+                    err, name, current,
+                    "clock alignment provenance is required; refusing to compare without an "
+                    "explicit validated time offset source");
                 return MS_ERR_UNSUPPORTED;
             }
             memcpy(cfg->clock_alignment_provenance, value, strlen(value) + 1U);
         } else if (id == KEY_CALIBRATION) {
-            if (strcmp(value, "synthetic-teaching-fixture") != 0 && strcmp(value, "reference-stated") != 0) {
+            if (strcmp(value, "synthetic-teaching-fixture") != 0 &&
+                strcmp(value, "reference-stated") != 0) {
                 ms_set_error(err, name, current,
                              "unsupported calibration_status '%s'; supported values are "
                              "synthetic-teaching-fixture and reference-stated",
@@ -682,7 +704,8 @@ MsStatus ms_parse_sidecar(const char *data, size_t length, const char *name, MsC
     return ms_validate_config(cfg, err);
 }
 
-static MsStatus load_file(const char *path, char **data, size_t *length, MsError *err) {
+static MsStatus load_file(const char *path, char **data, size_t *length, MsError *err)
+{
     FILE *fp = fopen(path, "rb");
     if (fp == NULL) {
         ms_set_error(err, path, 0, "cannot open file (%s)", strerror(errno));
@@ -729,7 +752,8 @@ static MsStatus load_file(const char *path, char **data, size_t *length, MsError
     return MS_OK;
 }
 
-MsStatus ms_load_csv(const char *path, MsSample **samples, size_t *count, MsError *err) {
+MsStatus ms_load_csv(const char *path, MsSample **samples, size_t *count, MsError *err)
+{
     char *data = NULL;
     size_t length = 0;
     MsStatus st = load_file(path, &data, &length, err);
@@ -741,7 +765,8 @@ MsStatus ms_load_csv(const char *path, MsSample **samples, size_t *count, MsErro
     return st;
 }
 
-MsStatus ms_load_sidecar(const char *path, MsConfig *cfg, MsError *err) {
+MsStatus ms_load_sidecar(const char *path, MsConfig *cfg, MsError *err)
+{
     char *data = NULL;
     size_t length = 0;
     MsStatus st = load_file(path, &data, &length, err);
