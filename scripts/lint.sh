@@ -3,8 +3,8 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-clang-format --dry-run -Werror src/*.c tests/*.c include/machinesight/ms.h
-tidy=$(clang-tidy --quiet src/*.c tests/*.c -- -std=c17 -D_POSIX_C_SOURCE=200809L -Iinclude 2>&1 || true)
+"${CLANG_FORMAT:-clang-format}" --dry-run -Werror src/*.c tests/*.c include/machinesight/ms.h
+tidy=$("${CLANG_TIDY:-clang-tidy}" --quiet src/*.c tests/*.c -- -std=c17 -D_POSIX_C_SOURCE=200809L -Iinclude 2>&1 || true)
 if grep -qE "(warning|error):" <<<"$tidy"; then
     grep -E "(warning|error):" <<<"$tidy" >&2
     echo "clang-tidy reported findings" >&2

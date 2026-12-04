@@ -23,7 +23,8 @@ type Exports = {
 };
 
 export async function loadEngine(url = './machinesight.wasm'): Promise<(m: string, r: string, s: string) => Report> {
-  const wasi = { fd_close: () => 0, fd_seek: () => 0, fd_write: () => 0 };
+  // The engine only reaches libc stdio stubs. Whatever WASI imports this wasi-libc build asks for, answer ENOSYS (52).
+  const wasi = new Proxy({}, { get: () => () => 52 }) as WebAssembly.ModuleImports;
   const bytes = await (await fetch(url)).arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, { wasi_snapshot_preview1: wasi });
   const x = instance.exports as unknown as Exports;
