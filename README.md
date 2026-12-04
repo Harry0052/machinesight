@@ -145,7 +145,7 @@ There is no live sensor, controller, or hardware path. A physical tachometer can
 ```sh
 make test        # CTest: parse, compare, cli (includes the real-data report diff)
 make lint        # clang-format, clang-tidy, shellcheck
-make coverage    # gcov line coverage of src/ (75.8% at v0.2.0)
+make coverage    # gcov line coverage of src/ (76.0% at v0.2.0)
 make fuzz        # libFuzzer on the CSV and sidecar parsers
 bash scripts/compare-compilers.sh   # gcc and clang reports are byte-identical
 DEMO_PORT=4205 make e2e             # Playwright against the built demo
