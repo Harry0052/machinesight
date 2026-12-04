@@ -1,0 +1,12 @@
+schema_version=1
+sampling_interval_ms=100
+machine_source_id=esc32-own-rpm-readout
+reference_source_id=rcbenchmark-rpm-probe
+validated_time_offset_ms=0
+allowed_skew_ms=100
+reference_uncertainty_rpm=50
+comparison_tolerance_rpm=100
+max_reference_rate_rpm_per_s=4000
+clock_alignment_provenance=estimated-min-median-abs-diff-shift-13000ms-over-pm30s-at-100ms-bins
+calibration_status=reference-stated
+time_base=elapsed_ms
