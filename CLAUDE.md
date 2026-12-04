@@ -24,4 +24,4 @@ C17 engine (src/) + CLI + WebAssembly build + static demo (demo/). Compares a le
 - Changing a report format means updating fixtures/demo/expected_*, data/real/expected_*, fixtures/MANIFEST.md checksums.
 - Never add control, shutdown or safe-to-operate behaviour.
 - Conventional Commits (feat, fix, docs, test, ci, chore, perf, build). Format with clang-format (`.clang-format`).
-- CI deploys demo/dist to gh-pages from main (deploy-demo.yml); release.yml tags a version found in CHANGELOG.md.
+- CI deploys demo/dist to gh-pages from main (deploy-demo.yml); release.yml runs when the owner pushes a tag `v*.*.*` and builds the release from the matching CHANGELOG.md entry.
